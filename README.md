@@ -51,14 +51,15 @@ Kho tri thức, phê duyệt điện tử, email tự động, SSO và tích h�
 | Giao diện nghiệp vụ | **Ant Design + Ant Design Icons** | Có Table, Form, Select, DatePicker, Upload, Drawer; phù hợp màn hình nhiều dữ liệu, có locale tiếng Việt. |
 | Dữ liệu từ API | **TanStack Query + Fetch API** | Quản lý tải dữ liệu, cache, lỗi, làm mới danh sách sau thao tác; tránh tự viết lại các cơ chế này. |
 | Điều hướng, thời gian, biểu đồ | **React Router, Day.js, Recharts** | Tổ chức màn hình; hỗ trợ trường ngày giờ; biểu diễn xu hướng và phân bố yêu cầu. |
-| Backend | **Python + FastAPI** | API rõ ràng, kiểm tra dữ liệu đầu vào với Pydantic, tài liệu OpenAPI; phù hợp hệ thống nghiệp vụ và học phần phân tích thiết kế. |
-| Truy cập và thay đổi CSDL | **SQLAlchemy + Alembic** | Mô hình quan hệ, transaction và quản lý phiên bản cấu trúc dữ liệu. |
+| Backend | **TypeScript + Node.js + NestJS** | Thống nhất ngôn ngữ với FE; tổ chức module, service và guard cho ticket, quyền, SLA; phù hợp API có nhiều thao tác chờ CSDL và tích hợp. |
+| Validation và hợp đồng API | **ValidationPipe, class-validator, class-transformer, @nestjs/swagger** | Kiểm tra dữ liệu lúc chạy và mô tả OpenAPI để FE/BE phối hợp. |
+| Truy cập và thay đổi CSDL | **Prisma ORM + cơ chế migration của Prisma** | Truy vấn có kiểu, transaction và quản lý phiên bản cấu trúc dữ liệu PostgreSQL. |
 | Cơ sở dữ liệu | **PostgreSQL** | Ticket liên kết nhiều thực thể; cần ràng buộc, transaction, truy vấn tổng hợp và nhiều người dùng đồng thời. |
 | Đóng gói, phân phối | **Docker Compose + Nginx + GitHub Actions** | Môi trường phát triển/thử nghiệm nhất quán, reverse proxy và kiểm tra tự động khi phát triển. |
 
 Đây là kết luận thiết kế của người phân tích, không phải khẳng định một stack tốt nhất trong mọi tổ chức. Căn cứ kỹ thuật và đánh đổi nằm trong [phân tích lựa chọn công nghệ](docs/02-de-xuat-cong-nghe.md), với nguồn chính thức được dẫn cạnh từng lựa chọn.
 
-**Backend dùng Python.** TypeScript dùng ở frontend; Node.js phục vụ công cụ build frontend. Nếu đội ngũ đã thành thạo C#/.NET hoặc cần thống nhất TypeScript ở cả hai phía, cần đánh giá lại trước khi chốt stack.
+**Backend viết bằng TypeScript, chạy trên Node.js và dùng framework NestJS.** Node.js là môi trường chạy JavaScript, không phải tên ngôn ngữ. TypeScript được dùng ở cả FE/BE; mã backend được biên dịch thành JavaScript để chạy trên Node.js. Lựa chọn này dựa trên tính thống nhất và cách tổ chức nghiệp vụ; chưa có benchmark để kết luận hiệu năng vượt trội so với stack khác.
 
 ## Kiến trúc đề xuất
 
@@ -69,16 +70,18 @@ flowchart TB
     U[Người dùng / IT / Quản lý] --> W[Trình duyệt]
     W --> P[Nginx - HTTPS]
     P --> FE[Frontend React - tài nguyên tĩnh]
-    P --> API[FastAPI - REST API]
+    P --> API[NestJS trên Node.js - REST API]
     API --> DB[(PostgreSQL)]
     API --> FILES[Kho tệp có kiểm soát truy cập]
-    API -. Mở rộng khi cần .-> Q[Redis - hàng đợi]
-    Q -.-> JOB[Celery worker / bộ lập lịch]
+    DB -. Outbox, khi mở rộng .-> RELAY[Tiến trình chuyển sự kiện]
+    RELAY -.-> Q[Hàng đợi BullMQ - Redis]
+    SCHED[Bộ lập lịch nhắc SLA, khi mở rộng] -.-> Q
+    Q -.-> JOB[BullMQ worker trên Node.js]
     JOB -.-> DB
     JOB -.-> MAIL[Email / thông báo SLA]
 ```
 
-Mũi tên nét đứt là phần mở rộng. Khi chỉ cần hiển thị SLA trên giao diện, backend có thể tính từ dữ liệu thời gian; chưa cần Redis/Celery. Các đường phân phối FE và API nên dùng cùng origin để đơn giản hóa xác thực và cấu hình trình duyệt.
+Mũi tên nét đứt là phần mở rộng. Khi chỉ cần hiển thị SLA trên giao diện, backend có thể tính từ dữ liệu thời gian; chưa cần Redis/BullMQ. Khi bổ sung thông báo nền, outbox giữ sự kiện cùng transaction nghiệp vụ trước khi chuyển sang hàng đợi. Các đường phân phối FE và API nên dùng cùng origin để đơn giản hóa xác thực và cấu hình trình duyệt.
 
 ## Đọc tài liệu theo thứ tự
 

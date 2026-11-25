@@ -31,7 +31,7 @@ Phần mở rộng có thể trở thành bắt buộc trước vận hành th�
 |---|---|---|
 | 1. Khảo sát và chốt phạm vi | Vai trò, loại dịch vụ, quy trình hiện tại, tải, lịch/SLA, tích hợp | Yêu cầu được xác nhận; danh mục MVP và các giả định đã giải quyết |
 | 2. Thiết kế chi tiết | Use case, workflow ngoại lệ, dữ liệu, API, quyền, bố cục màn hình | Bộ thiết kế đủ để FE/BE cùng triển khai; kịch bản nghiệm thu |
-| 3. Thử nghiệm kỹ thuật | Xác minh bộ phiên bản thư viện, kết nối DB, login và hợp đồng API | Quyết định stack cuối cùng, rủi ro kỹ thuật và phương án xử lý |
+| 3. Thử nghiệm kỹ thuật | Xác minh tương thích TypeScript/Node.js/NestJS/Prisma và FE; kết nối PostgreSQL, migration, transaction, session, validation DTO và OpenAPI | Bộ phiên bản tương thích cho stack đã chọn; rủi ro kỹ thuật và phương án xử lý |
 | 4. Xây dựng luồng cốt lõi | Tạo ticket → tiếp nhận → phân công → xử lý → xác nhận | Luồng hoàn chỉnh trước khi thêm nhiều tính năng phụ |
 | 5. SLA, báo cáo và quản trị | Công thức thời gian, lịch sử, CSAT, dashboard, danh mục | Số liệu đối chiếu được với dữ liệu và sự kiện gốc |
 | 6. Kiểm thử và pilot | Đa vai trò, lỗi, đồng thời, tải, backup/restore, dùng thử | Biên bản kết quả, lỗi còn lại và quyết định đưa vào sử dụng |
@@ -69,12 +69,13 @@ Các kịch bản này **chưa được thực thi cho một phần mềm trong 
 - **Phân quyền:** từng vai trò, truy cập trực tiếp API, tệp, ghi chú nội bộ và báo cáo.
 - **Giao diện:** tiếng Việt, bàn phím, nhãn, focus, bảng trên màn hình nhỏ, trạng thái lỗi/trống/tải.
 - **Dữ liệu và đồng thời:** transaction rollback, khóa ngoại, chống gửi lặp và xung đột chỉnh sửa.
+- **Hợp đồng API:** DTO từ chối dữ liệu sai kiểu/trường không được phép; response đúng phạm vi quyền và khớp OpenAPI. Dự kiến dùng Jest, @nestjs/testing và Supertest cho backend; kiểm thử transaction và đồng thời trên PostgreSQL thử nghiệm.
 - **Vận hành:** log, theo dõi lỗi, migration, backup/restore và quy trình rollback khi phát hành.
 - **Hiệu năng:** đo theo tải khảo sát; ghi rõ dữ liệu thử, môi trường, phân vị thời gian đáp ứng và tỷ lệ lỗi.
 
 ## Các quyết định còn mở
 
-1. Đội phát triển ưu tiên Python, TypeScript hay C#? Đây có thể là yếu tố đổi backend.
+1. Với hướng TypeScript + Node.js + NestJS đã chọn, đội cần bổ sung năng lực nào về NestJS, Prisma, kiểm thử và vận hành? Ai chịu trách nhiệm bảo trì và cập nhật dependency?
 2. Tổ chức hỗ trợ giờ hành chính hay 24/7? Ai trực và nhận escalation?
 3. Đánh giá có được sửa không, sửa trong bao lâu và xử lý thế nào khi ticket mở lại?
 4. Người dùng có được xem yêu cầu của cả phòng ban không, hay chỉ của mình?

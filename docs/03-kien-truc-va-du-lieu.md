@@ -4,12 +4,12 @@
 
 ## Kiến trúc tổng thể
 
-Chọn **modular monolith**: backend được tổ chức theo phân hệ nghiệp vụ nhưng triển khai như một ứng dụng. Frontend là ứng dụng React gọi REST API; dữ liệu nghiệp vụ nằm trong PostgreSQL.
+Chọn **modular monolith**: backend viết bằng TypeScript, dùng NestJS trên Node.js, được tổ chức theo phân hệ nghiệp vụ nhưng triển khai như một ứng dụng. Frontend là ứng dụng React gọi REST API; Prisma là lớp truy cập dữ liệu PostgreSQL.
 
 ```mermaid
 flowchart TB
     B[Trình duyệt - React / TypeScript / Ant Design] -->|HTTPS| RP[Nginx / Reverse proxy]
-    RP --> API[FastAPI - REST API]
+    RP --> API[NestJS trên Node.js - REST API]
     subgraph BACKEND[Backend modular monolith]
         API --> AUTH[Xác thực và kiểm tra quyền]
         AUTH --> TICKET[Yêu cầu và điều phối]
@@ -18,7 +18,7 @@ flowchart TB
         TICKET --> SLA[Rule trạng thái và SLA]
         TICKET --> HIST[Trao đổi và lịch sử]
         TICKET --> CSAT[Đánh giá]
-        SLA --> DATA[Lớp truy cập dữ liệu - SQLAlchemy]
+        SLA --> DATA[Lớp truy cập dữ liệu - Prisma ORM]
         HIST --> DATA
         CSAT --> DATA
         CAT --> DATA
@@ -26,9 +26,15 @@ flowchart TB
     end
     DATA --> PG[(PostgreSQL)]
     TICKET --> STORAGE[Kho tệp được bảo vệ]
-    PG -. Outbox / sự kiện, khi mở rộng .-> WORKER[Worker thông báo và nhắc SLA]
+    PG -. Outbox, khi mở rộng .-> RELAY[Tiến trình chuyển sự kiện]
+    RELAY -.-> QUEUE[Hàng đợi BullMQ - Redis]
+    SCHED[Bộ lập lịch nhắc SLA, khi mở rộng] -.-> QUEUE
+    QUEUE -.-> WORKER[BullMQ worker trên Node.js]
+    WORKER -.-> PG
     WORKER -.-> CHANNEL[Email hoặc kênh tổ chức]
 ```
+
+Các đường nét đứt thuộc phương án tác vụ nền mở rộng. MVP tính và hiển thị SLA từ dữ liệu trong PostgreSQL, chưa cần Redis/BullMQ. Bộ lập lịch tạo job kiểm tra thời hạn; worker đọc dữ liệu và chính sách hiện hành trước khi gửi cảnh báo.
 
 ### Vì sao chọn cách tổ chức này?
 
@@ -49,6 +55,8 @@ Microservices là lựa chọn tương lai có điều kiện, không là yêu c
 | Truy cập dữ liệu | Truy vấn, transaction, index, lưu lịch sử | Tự thay đổi ý nghĩa trạng thái hoặc chính sách SLA |
 | Worker, mở rộng | Thông báo, retry, nhắc quá hạn, xử lý tệp nền | Làm nơi duy nhất lưu trạng thái nghiệp vụ |
 
+Trong NestJS, controller tiếp nhận request, `ValidationPipe` kiểm tra DTO và guard kiểm tra phiên/vai trò. Service giữ workflow, SLA và quyền trên từng ticket; provider truy cập Prisma thực hiện truy vấn và transaction. Module gom các thành phần theo nghiệp vụ. DTO của API tách khỏi model CSDL để kiểm soát trường đầu vào/đầu ra; OpenAPI mô tả hợp đồng cho frontend. [Cơ sở tổ chức NestJS](https://docs.nestjs.com/), [validation DTO](https://docs.nestjs.com/techniques/validation).
+
 ## Ví dụ một luồng cập nhật
 
 Kỹ thuật viên hoàn tất ticket:
@@ -57,7 +65,7 @@ Kỹ thuật viên hoàn tất ticket:
 sequenceDiagram
     actor IT as Kỹ thuật viên
     participant UI as Frontend
-    participant API as FastAPI
+    participant API as NestJS API
     participant RULE as Luật nghiệp vụ
     participant DB as PostgreSQL
     IT->>UI: Nhập kết quả và nguyên nhân
@@ -74,7 +82,9 @@ sequenceDiagram
     end
 ```
 
-Nếu bổ sung email: tạo bản ghi outbox cùng transaction; worker gửi sau và có khóa chống gửi trùng. Không để gửi email thất bại làm mất cập nhật ticket, hoặc gửi email thành công trong khi transaction nghiệp vụ bị rollback.
+Transaction này được triển khai qua Prisma trên PostgreSQL. Kiểm tra phiên bản và cập nhật ticket phải có điều kiện nguyên tử trong transaction; không chỉ đọc phiên bản rồi ghi đè vô điều kiện. Lỗi ở một bước phải rollback các thay đổi nghiệp vụ liên quan. [Transaction của Prisma](https://www.prisma.io/docs/orm/fundamentals/transactions).
+
+Nếu bổ sung email: tạo bản ghi outbox cùng transaction; tiến trình chuyển sự kiện đưa vào BullMQ sau commit và có thể thử lại. Worker cần cơ chế xử lý idempotent, retry/backoff và theo dõi lỗi; không mặc định hàng đợi bảo đảm gửi đúng một lần. Nếu kênh email không hỗ trợ idempotency, cần xử lý khả năng gửi lặp khi lỗi xảy ra sau lúc gửi nhưng trước lúc ghi nhận thành công. Không để gửi email thất bại làm mất cập nhật ticket, hoặc gửi email thành công trong khi transaction nghiệp vụ bị rollback.
 
 ## Dữ liệu khái niệm
 
@@ -158,7 +168,7 @@ Thời gian xử lý theo SLA khác với thời gian lịch đầu-cuối. Có 
 
 Phương án ban đầu: đăng nhập qua backend, dùng session có thể thu hồi và cookie `HttpOnly`, `Secure`, `SameSite` phù hợp; frontend/API cùng origin. Hết hạn và đăng xuất phải vô hiệu hóa phiên trên server. Thiết kế cần thêm CSRF protection cho request thay đổi dữ liệu; cookie HttpOnly không tự ngăn mọi tấn công. [Căn cứ về quản lý phiên của OWASP](https://cheatsheetseries.owasp.org/cheatsheets/Session_Management_Cheat_Sheet.html).
 
-Khi tích hợp SSO, dùng identity provider hiện có và thư viện chuẩn; không tự viết giao thức xác thực. Local account cần hash mật khẩu bằng thư viện đã được kiểm chứng, không lưu plaintext hoặc tự thiết kế thuật toán. Việc chọn thư viện và tham số hash sẽ được khóa trong thiết kế chi tiết. [Tài liệu bảo mật FastAPI có ví dụ hash mật khẩu](https://fastapi.tiangolo.com/tutorial/security/oauth2-jwt/).
+Khi tích hợp SSO, dùng identity provider hiện có và thư viện chuẩn; không tự viết giao thức xác thực. Local account cần hash mật khẩu bằng thư viện đã được kiểm chứng, ưu tiên Argon2id theo hướng dẫn OWASP, không lưu plaintext hoặc tự thiết kế thuật toán. Việc chọn thư viện Node.js, tham số hash và giới hạn tài nguyên sẽ được khóa trong thiết kế chi tiết. [Hướng dẫn lưu trữ mật khẩu của OWASP](https://cheatsheetseries.owasp.org/cheatsheets/Password_Storage_Cheat_Sheet.html).
 
 Các yêu cầu gắn trực tiếp với dữ liệu ITSM:
 

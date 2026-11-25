@@ -1,6 +1,6 @@
 # Đề xuất công nghệ và lý do lựa chọn
 
-**Kết luận đề xuất:** React + TypeScript + Ant Design ở frontend; Python + FastAPI ở backend; PostgreSQL làm cơ sở dữ liệu; kiến trúc modular monolith.
+**Kết luận đề xuất:** React + TypeScript + Ant Design ở frontend; TypeScript + Node.js + NestJS ở backend; Prisma ORM truy cập PostgreSQL; kiến trúc modular monolith.
 
 Đây là lựa chọn ban đầu cho đề tài, chưa phải quyết định mua sắm hoặc cam kết triển khai. Chưa có dữ liệu về năng lực đội ngũ, hạ tầng sẵn có và tải thực tế. Không có benchmark hiệu năng của hệ thống trong giai đoạn này.
 
@@ -34,7 +34,7 @@ Các nhận định “phù hợp”, “đề xuất” và “chưa cần” d
 
 **Đánh đổi:** cần cấu hình điều hướng phía máy chủ khi dùng URL kiểu browser history. Các trang công khai cần SEO hoặc server rendering có thể phù hợp hơn với framework khác.
 
-**Chưa chọn Next.js ở phương án cơ sở:** yêu cầu hiện tại chưa đòi hỏi SSR/SEO; dùng thêm một tầng server JavaScript bên cạnh FastAPI làm tăng phạm vi vận hành. Nếu sau này có cổng nội dung công khai, đánh giá lại theo nhu cầu cụ thể.
+**Chưa chọn Next.js ở phương án cơ sở:** yêu cầu hiện tại chưa đòi hỏi SSR/SEO; React SPA với Vite đáp ứng hướng giao diện đã chọn. Bổ sung Next.js chạy SSR bên cạnh NestJS sẽ thêm một tầng server cần vận hành. Nếu sau này có cổng nội dung công khai, đánh giá lại theo nhu cầu cụ thể.
 
 ### Ant Design và Ant Design Icons
 
@@ -77,37 +77,41 @@ TanStack Query xử lý trạng thái dữ liệu từ server; đó là lý do c
 
 ## Backend
 
-### Ngôn ngữ: Python; framework: FastAPI
+### Ngôn ngữ: TypeScript; môi trường chạy: Node.js; framework: NestJS
 
 **Dùng cho:** REST API, xác thực/phân quyền, luật nghiệp vụ, SLA và báo cáo.
 
-FastAPI dựa trên Python type hints, có validation qua Pydantic và tài liệu API theo OpenAPI. Các đặc tính này giúp mô tả hợp đồng dữ liệu, thử API và trình bày thiết kế hệ thống rõ hơn. [Nguồn FastAPI](https://fastapi.tiangolo.com/features/).
+TypeScript là ngôn ngữ dùng để viết backend; mã được biên dịch thành JavaScript chạy trên Node.js. NestJS là framework tổ chức ứng dụng với module, controller, provider/service và dependency injection. Node.js không phải ngôn ngữ lập trình. [Tài liệu NestJS](https://docs.nestjs.com/).
 
 Lý do lựa chọn cho đề tài:
 
-- Có thể tách từng module nghiệp vụ và kiểm thử rule độc lập với giao diện.
-- OpenAPI giúp FE/BE phối hợp; sau này có thể sinh kiểu client từ hợp đồng API.
-- Python thuận tiện nếu cần thêm xử lý dữ liệu/báo cáo; chưa cần AI hoặc thư viện phân tích lớn ở MVP.
-- Backend tương đối gọn cho phạm vi service desk, nhưng vẫn cần thiết kế kiến trúc và kiểm soát chất lượng.
+- **Thống nhất TypeScript ở FE/BE:** đội phát triển dùng chung ngôn ngữ để mô tả ticket, trạng thái và hợp đồng API. Điều này hỗ trợ phối hợp và bảo trì; không có nghĩa model CSDL được gửi trực tiếp cho frontend.
+- **Cấu trúc phù hợp nghiệp vụ ITSM:** tách các module tài khoản, ticket, danh mục, SLA và báo cáo; service giữ luật nghiệp vụ, guard kiểm tra phiên/quyền ở đầu vào, kết hợp kiểm tra quyền theo từng đối tượng trong service. Đây là cách áp dụng NestJS vào đề tài, không phải chức năng ITSM có sẵn.
+- **Phù hợp hướng xử lý I/O:** phần lớn luồng dự kiến đọc/ghi CSDL, nhận tệp và gọi dịch vụ tích hợp. Mô hình bất đồng bộ của Node.js phù hợp loại công việc chờ I/O này; cần giữ event loop thông thoáng. Đây là nhận định theo luồng nghiệp vụ, chưa phải kết quả đo tải. [Hướng dẫn Node.js về event loop](https://nodejs.org/en/learn/asynchronous-work/dont-block-the-event-loop).
+- **Dễ chia trách nhiệm và kiểm thử:** dependency injection giúp thay thế phụ thuộc trong kiểm thử; hợp đồng OpenAPI giúp FE/BE đối chiếu request/response. Phạm vi hiện tại chưa có yêu cầu phân tích dữ liệu chuyên sâu để cần thêm một runtime Python.
 
-**Đánh đổi phải chấp nhận:** dự án dùng hai ngôn ngữ TypeScript/Python; cần đồng bộ hợp đồng API. FastAPI không tự cung cấp đầy đủ hệ thống quản trị, RBAC nghiệp vụ, lịch làm việc hoặc bộ máy SLA. Công việc CPU nặng không nên chạy trực tiếp trong request; cần đo tải trước khi tối ưu.
+**Đánh đổi phải chấp nhận:** NestJS có nhiều quy ước và lớp tổ chức hơn một API nhỏ; đội cần nắm module, dependency injection và xử lý bất đồng bộ. TypeScript không kiểm tra dữ liệu lúc chạy, nên vẫn cần validation ở backend. NestJS không tự cung cấp workflow ITSM, RBAC theo ticket, lịch làm việc hoặc bộ máy SLA; các phần này phải thiết kế và kiểm thử.
 
-### So sánh backend thay thế
+**Giới hạn hiệu năng:** Node.js cũng có thể bị chặn event loop bởi mã đồng bộ hoặc tính toán CPU nặng. Khi phát sinh xuất báo cáo lớn hoặc xử lý tệp nặng, cần đo tải và cân nhắc worker thread/tiến trình riêng; đưa vào hàng đợi chỉ có ích nếu bố trí worker phù hợp. Không suy ra Node.js luôn nhanh hơn Python hoặc .NET. [Căn cứ Node.js](https://nodejs.org/en/learn/asynchronous-work/dont-block-the-event-loop).
+
+### So sánh lựa chọn chính và phương án thay thế
 
 | Phương án | Khi nên ưu tiên | Điều cần cân nhắc |
 |---|---|---|
-| Python + FastAPI | Nhóm quen Python; muốn API rõ, kiểm thử rule dễ, có hướng phân tích dữ liệu | Hai ngôn ngữ FE/BE; tự thiết kế nhiều module nghiệp vụ |
-| TypeScript + NestJS | Nhóm mạnh JavaScript/TypeScript và muốn dùng một ngôn ngữ | Cần thống nhất ORM, validation và tổ chức module; không tự giải quyết SLA. Nest có module, provider và guard. [Nguồn](https://docs.nestjs.com/) |
-| C# + ASP.NET Core | Tổ chức đã có đội .NET, quy trình vận hành Microsoft hoặc thư viện dùng chung | Có thể là lựa chọn tốt hơn FastAPI khi tận dụng được năng lực sẵn có; cần khảo sát trước. [Nguồn](https://learn.microsoft.com/en-us/aspnet/core/introduction-to-aspnet-core) |
+| **TypeScript + Node.js + NestJS — lựa chọn chính** | Thống nhất với FE TypeScript; cần cấu trúc rõ cho nhiều phân hệ nghiệp vụ | Cần học quy ước NestJS, validation lúc chạy và quản lý event loop. [Nguồn](https://docs.nestjs.com/) |
+| Python + FastAPI — thay thế | Đội đã thành thạo Python hoặc có hệ thống Python cần tích hợp sâu | Có hỗ trợ async I/O; không bị loại vì “không làm backend tốt”. Với FE hiện tại, đội phải duy trì hai ngôn ngữ. [Nguồn FastAPI](https://fastapi.tiangolo.com/async/) |
+| C# + ASP.NET Core — thay thế | Tổ chức đã có đội .NET, hạ tầng hoặc thư viện dùng chung | Cần đối chiếu năng lực bảo trì và khả năng tích hợp với hướng TypeScript đã chọn. [Nguồn](https://learn.microsoft.com/en-us/aspnet/core/introduction-to-aspnet-core) |
 
-Không chọn backend chỉ theo tuyên bố “nhanh hơn”. Với hệ thống này, thiết kế dữ liệu, truy vấn, transaction, quyền và vận hành ảnh hưởng lớn đến chất lượng thực tế. Nếu đội tổ chức mạnh .NET, **khuyến nghị đổi sang ASP.NET Core thay vì học thêm Python chỉ để theo bản đề xuất này**.
+Đề xuất hiện hành chọn **TypeScript + Node.js + NestJS** vì sát phạm vi và thống nhất với frontend. Bảng so sánh ghi lại điều kiện xem xét phương án khác, không để ngỏ lựa chọn chính. Thiết kế dữ liệu, truy vấn, transaction, quyền và vận hành vẫn quyết định chất lượng thực tế; chưa có benchmark giữa các stack.
 
-### SQLAlchemy, Alembic và máy chủ API
+### Thư viện backend và vai trò
 
-- **SQLAlchemy:** ánh xạ dữ liệu và quản lý transaction; dùng để đảm bảo cập nhật ticket và lịch sử nhất quán. [Nguồn transaction](https://docs.sqlalchemy.org/en/20/orm/session_transaction.html).
-- **Alembic:** quản lý các lần thay đổi cấu trúc CSDL bằng migration có phiên bản; tránh sửa thủ công lệch môi trường. [Nguồn Alembic](https://alembic.sqlalchemy.org/en/latest/).
-- **Pydantic:** schema request/response và kiểm tra kiểu/ràng buộc; thuộc phương án FastAPI, không thay thế các rule quyền và chuyển trạng thái.
-- **Uvicorn:** ASGI server cho FastAPI; số worker và tài nguyên sẽ xác định sau đo tải. [Hướng dẫn FastAPI chạy server](https://fastapi.tiangolo.com/deployment/manually/).
+- **Prisma ORM:** truy vấn có kiểu và tích hợp vào NestJS qua provider. Chọn để mô hình dữ liệu và thao tác PostgreSQL dễ theo dõi trong dự án TypeScript. Cập nhật ticket, SLA và lịch sử phải nằm trong transaction do ứng dụng thiết kế; ORM không tự đảm bảo mọi thao tác nhiều bước là nguyên tử. [Tích hợp Prisma với NestJS](https://docs.nestjs.com/recipes/prisma), [transaction của Prisma](https://www.prisma.io/docs/orm/fundamentals/transactions).
+- **Cơ chế migration của Prisma:** lưu và áp dụng thay đổi cấu trúc CSDL có phiên bản, giúp tránh lệch môi trường. Cần review thay đổi, thử trên môi trường thử nghiệm và lên kế hoạch dữ liệu/khôi phục trước khi áp dụng thật. Tên lệnh và định dạng migration phụ thuộc phiên bản được chốt. [Tài liệu migration](https://www.prisma.io/docs/orm/migrations/how-migrations-work).
+- **ValidationPipe + class-validator + class-transformer:** khai báo DTO bằng class, kiểm tra ràng buộc đầu vào và chuyển đổi dữ liệu theo cấu hình rõ ràng. Chọn vì có cơ chế tích hợp được NestJS hướng dẫn; cấu hình từ chối trường ngoài danh sách và không tin kiểu TypeScript từ client. Validation cấu trúc không thay thế quyền truy cập hay rule chuyển trạng thái. [Tài liệu validation](https://docs.nestjs.com/techniques/validation).
+- **@nestjs/swagger:** mô tả OpenAPI từ API/DTO để đối chiếu hợp đồng và hỗ trợ sinh client khi cần. Response DTO chỉ công bố trường được phép theo vai trò; không dùng trực tiếp model Prisma làm hợp đồng FE hoặc trả dữ liệu nhạy cảm. Tài liệu OpenAPI không tự thực thi validation hay phân quyền. [Tài liệu OpenAPI](https://docs.nestjs.com/openapi/introduction).
+
+**Đánh đổi của Prisma:** cần quản lý vòng đời kết nối, migration và kiểu sinh ra theo phiên bản; báo cáo phức tạp vẫn cần hiểu SQL, index và kế hoạch truy vấn. ORM không thay thế tối ưu CSDL hay kiểm tra quyền. Số tiến trình Node.js và giới hạn connection pool chỉ chốt sau khi biết tải và hạ tầng.
 
 ## Cơ sở dữ liệu và tệp
 
@@ -129,7 +133,7 @@ Metadata ở PostgreSQL; nội dung tệp ở storage riêng. Demo một máy c�
 
 ## Thành phần mở rộng có điều kiện
 
-- **Redis + Celery:** khi cần gửi email đáng tin cậy, xử lý nền hoặc quét cảnh báo SLA ngay cả khi không ai mở trang. Celery là hệ thống task queue; đổi lại cần quản lý worker, broker, retry và tính idempotent. Redis là broker được đề xuất, không là nguồn dữ liệu ticket. [Nguồn Celery](https://docs.celeryq.dev/en/stable/getting-started/introduction.html).
+- **BullMQ + Redis, tích hợp bằng @nestjs/bullmq:** bổ sung khi cần gửi email nền, xử lý nền hoặc quét cảnh báo SLA ngay cả khi không ai mở trang. BullMQ quản lý hàng đợi trên Redis, phù hợp cùng hệ Node.js/TypeScript. Đổi lại cần vận hành worker, Redis, retry/backoff, cơ chế chống xử lý lặp và theo dõi job thất bại. Dùng outbox để ghi sự kiện cùng transaction ticket rồi chuyển vào hàng đợi; PostgreSQL vẫn là nguồn dữ liệu nghiệp vụ. Chưa cần thành phần này chỉ để hiển thị thời hạn SLA trong MVP. [Tài liệu queue của NestJS](https://docs.nestjs.com/techniques/queues).
 - **SSO:** tích hợp identity provider hiện có bằng giao thức được hỗ trợ; không chọn nhà cung cấp trước khi khảo sát. RBAC nội bộ vẫn cần sau SSO.
 - **Realtime:** polling có giới hạn đủ cho bản đầu; SSE/WebSocket chỉ thêm khi yêu cầu độ trễ hoặc tải chứng minh cần thiết.
 - **Công cụ tìm kiếm riêng/BI riêng:** cân nhắc sau khi truy vấn và index PostgreSQL không đáp ứng nhu cầu đo được.
@@ -138,7 +142,7 @@ Metadata ở PostgreSQL; nội dung tệp ở storage riêng. Demo một máy c�
 
 | Nhóm | Công cụ đề xuất | Mục đích |
 |---|---|---|
-| Kiểm thử BE | pytest + FastAPI TestClient/HTTP client tương thích phiên bản | Kiểm tra SLA, quyền, workflow, transaction và API. [pytest](https://docs.pytest.org/en/stable/) |
+| Kiểm thử BE | Jest + @nestjs/testing + Supertest | Jest kiểm tra rule SLA/workflow; @nestjs/testing dựng module và thay phụ thuộc; Supertest kiểm tra API, validation, phiên và quyền. Kiểm thử transaction/đồng thời dùng PostgreSQL thử nghiệm, không chỉ mock ORM. [Hướng dẫn NestJS](https://docs.nestjs.com/fundamentals/testing) |
 | Kiểm thử FE | Vitest + React Testing Library | Kiểm tra hành vi form, lỗi, quyền hiển thị và trạng thái tải. [Vitest](https://vitest.dev/guide/), [React Testing Library](https://testing-library.com/docs/react-testing-library/intro/) |
 | Kiểm thử đầu-cuối | Playwright | Chạy kịch bản người dùng → IT → đánh giá trên trình duyệt. [Nguồn](https://playwright.dev/docs/intro) |
 | Môi trường | Docker Compose | Khai báo và chạy các service cho phát triển/thử nghiệm; không đồng nghĩa tự có HA hoặc disaster recovery. [Nguồn](https://docs.docker.com/compose/intro/features-uses/) |
@@ -150,6 +154,7 @@ Các công cụ kiểm thử trong bảng là kế hoạch cho giai đoạn lậ
 ## Quản lý phiên bản và chi phí
 
 - Khóa phiên bản tương thích khi bắt đầu triển khai; không ghi “latest” vào cấu hình triển khai thực tế.
-- Kiểm tra React/Ant Design/Router, Python/FastAPI/Pydantic và driver PostgreSQL bằng một thử nghiệm kỹ thuật nhỏ trước khi chốt.
+- Chọn nhánh Node.js LTS còn được hỗ trợ tại thời điểm triển khai; kiểm tra tương thích TypeScript/NestJS, Prisma, driver/adapter PostgreSQL và React/Ant Design/Router bằng một thử nghiệm kỹ thuật nhỏ.
+- Xác minh validation DTO, OpenAPI, đăng nhập bằng session, transaction và migration trước khi khóa bộ phiên bản; kiểm tra BullMQ/Redis riêng khi bổ sung tác vụ nền.
 - Lưu lockfile, lịch cập nhật và kiểm tra lỗ hổng dependency; kiểm tra giấy phép thư viện và dịch vụ tại thời điểm sử dụng.
 - Công cụ có thể không phát sinh phí bản quyền riêng trong một số cách dùng, nhưng hạ tầng, storage, email, nhân sự, backup và vận hành vẫn có chi phí. Chưa thể dự toán đáng tin cậy khi chưa có tải và môi trường đích.
