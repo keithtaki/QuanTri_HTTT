@@ -149,6 +149,7 @@ model Ticket {
  events TicketEvent[]
  comments TicketComment[]
  attachments Attachment[]
+ feedback Feedback[]
  @@unique([requesterId,requestId])
  @@index([requesterId,createdAt])
  @@index([teamId,status])
@@ -204,4 +205,15 @@ model SlaPolicy {
  reason String
  createdAt DateTime @default(now())
  @@unique([scopeKey,priority,version])
+}
+model Feedback {
+ id String @id @default(cuid())
+ ticketId String
+ ticket Ticket @relation(fields:[ticketId],references:[id],onDelete:Cascade)
+ cycle Int
+ revision Int
+ rating Int
+ comment String
+ createdAt DateTime @default(now())
+ @@unique([ticketId,cycle,revision])
 }

@@ -399,6 +399,22 @@ export interface paths {
         patch?: never;
         trace?: never;
     };
+    "/api/tickets/{id}/feedback": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get: operations["FeedbackController_list"];
+        put?: never;
+        post: operations["FeedbackController_save"];
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
 }
 export type webhooks = Record<string, never>;
 export interface components {
@@ -489,7 +505,7 @@ export interface components {
         WorkflowDto: {
             version: number;
             /** @enum {string} */
-            action: "ACCEPT" | "APPLY_SLA" | "CLASSIFY" | "ASSIGN" | "START" | "WAIT" | "RESOLVE" | "CANCEL";
+            action: "ACCEPT" | "CLOSE" | "REOPEN" | "APPLY_SLA" | "CLASSIFY" | "ASSIGN" | "START" | "WAIT" | "RESOLVE" | "CANCEL";
             teamId?: string;
             assigneeId?: string;
             serviceId?: string;
@@ -525,6 +541,7 @@ export interface components {
             createdAt: string;
         };
         TicketDto: {
+            reopenCount: number;
             sla: components["schemas"]["SlaClockDto"];
             id: string;
             code: string;
@@ -618,6 +635,20 @@ export interface components {
             resolutionMinutes: number;
             warningPercent: number;
             reason: string;
+        };
+        FeedbackDto: {
+            id: string;
+            rating: number;
+            comment: string;
+            cycle: number;
+            revision: number;
+            current: boolean;
+            createdAt: string;
+        };
+        FeedbackInputDto: {
+            version: number;
+            rating: number;
+            comment: string;
         };
     };
     responses: never;
@@ -1245,6 +1276,50 @@ export interface operations {
         requestBody: {
             content: {
                 "application/json": components["schemas"]["SlaPolicyInputDto"];
+            };
+        };
+        responses: {
+            201: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content?: never;
+            };
+        };
+    };
+    FeedbackController_list: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path: {
+                id: string;
+            };
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["FeedbackDto"][];
+                };
+            };
+        };
+    };
+    FeedbackController_save: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path: {
+                id: string;
+            };
+            cookie?: never;
+        };
+        requestBody: {
+            content: {
+                "application/json": components["schemas"]["FeedbackInputDto"];
             };
         };
         responses: {

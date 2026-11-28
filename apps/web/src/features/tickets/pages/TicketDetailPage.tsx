@@ -1,3 +1,4 @@
+import { TicketFeedback } from '../components/TicketFeedback';
 import { TicketSla } from '../components/TicketSla';
 import { TicketConversation } from '../components/TicketConversation';
 import { TicketActions } from '../components/TicketActions';
@@ -39,6 +40,7 @@ export function TicketDetailPage({ actorId, isManager }: { actorId: string; isMa
           <div className="detail-grid">
             <div className="stack">
               <TicketConversation ticket={t} />
+              <TicketFeedback ticket={t} actorId={actorId} />
               <section className="surface">
                 <Typography.Title level={4}>Nội dung yêu cầu</Typography.Title>
                 <div className="prose">{t.description}</div>

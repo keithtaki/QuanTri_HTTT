@@ -974,6 +974,70 @@
           "sla"
         ]
       }
+    },
+    "/api/tickets/{id}/feedback": {
+      "get": {
+        "operationId": "FeedbackController_list",
+        "parameters": [
+          {
+            "name": "id",
+            "required": true,
+            "in": "path",
+            "schema": {
+              "type": "string"
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": "",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "type": "array",
+                  "items": {
+                    "$ref": "#/components/schemas/FeedbackDto"
+                  }
+                }
+              }
+            }
+          }
+        },
+        "tags": [
+          "feedback"
+        ]
+      },
+      "post": {
+        "operationId": "FeedbackController_save",
+        "parameters": [
+          {
+            "name": "id",
+            "required": true,
+            "in": "path",
+            "schema": {
+              "type": "string"
+            }
+          }
+        ],
+        "requestBody": {
+          "required": true,
+          "content": {
+            "application/json": {
+              "schema": {
+                "$ref": "#/components/schemas/FeedbackInputDto"
+              }
+            }
+          }
+        },
+        "responses": {
+          "201": {
+            "description": ""
+          }
+        },
+        "tags": [
+          "feedback"
+        ]
+      }
     }
   },
   "info": {
@@ -1371,6 +1435,8 @@
             "type": "string",
             "enum": [
               "ACCEPT",
+              "CLOSE",
+              "REOPEN",
               "APPLY_SLA",
               "CLASSIFY",
               "ASSIGN",
@@ -1514,6 +1580,9 @@
       "TicketDto": {
         "type": "object",
         "properties": {
+          "reopenCount": {
+            "type": "number"
+          },
           "sla": {
             "$ref": "#/components/schemas/SlaClockDto"
           },
@@ -1624,6 +1693,7 @@
           }
         },
         "required": [
+          "reopenCount",
           "sla",
           "id",
           "code",
@@ -1906,6 +1976,60 @@
           "resolutionMinutes",
           "warningPercent",
           "reason"
+        ]
+      },
+      "FeedbackDto": {
+        "type": "object",
+        "properties": {
+          "id": {
+            "type": "string"
+          },
+          "rating": {
+            "type": "number"
+          },
+          "comment": {
+            "type": "string"
+          },
+          "cycle": {
+            "type": "number"
+          },
+          "revision": {
+            "type": "number"
+          },
+          "current": {
+            "type": "boolean"
+          },
+          "createdAt": {
+            "type": "string"
+          }
+        },
+        "required": [
+          "id",
+          "rating",
+          "comment",
+          "cycle",
+          "revision",
+          "current",
+          "createdAt"
+        ]
+      },
+      "FeedbackInputDto": {
+        "type": "object",
+        "properties": {
+          "version": {
+            "type": "number"
+          },
+          "rating": {
+            "type": "number"
+          },
+          "comment": {
+            "type": "string"
+          }
+        },
+        "required": [
+          "version",
+          "rating",
+          "comment"
         ]
       }
     }

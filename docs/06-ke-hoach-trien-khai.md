@@ -10,7 +10,7 @@ Nhánh: `HoangGia`. Thực hiện tuần tự trong một phiên làm việc, kh
 4. [x] Điều phối và workflow: tiếp nhận, phân công/nhận việc, xử lý, chờ bổ sung, kết quả, hủy; lịch sử và chống ghi đè đồng thời.
 5. [x] Trao đổi và tệp: bình luận công khai/nội bộ, tệp đính kèm có giới hạn và kiểm soát quyền.
 6. [x] SLA: snapshot chính sách, phản hồi đầu tiên, tạm dừng/tiếp tục, vi phạm không bị xóa, bộ lọc cảnh báo và cấu hình chính sách.
-7. [ ] Xác nhận và đánh giá: đóng/mở lại, CSAT, giữ lịch sử đánh giá qua các lần mở lại.
+7. [x] Xác nhận và đánh giá: đóng/mở lại, CSAT, giữ lịch sử đánh giá qua các lần mở lại.
 8. [ ] Báo cáo: khối lượng, backlog, SLA, thời gian xử lý, nguyên nhân, mức hài lòng, tải nhân viên và CSV theo quyền.
 9. [ ] Hoàn thiện và vận hành: OpenAPI/kiểu FE, kiểm thử API trên PostgreSQL, E2E đa vai trò, responsive, Docker/CI, backup/restore và hướng dẫn chạy.
 
@@ -30,3 +30,4 @@ Các mục chỉ được đánh dấu hoàn tất sau khi có code và kiểm t
 - Workflow: 15 API tests tổng cộng đạt; kiểm tra xung đột đồng thời, phân công hợp lệ, thứ tự trạng thái, câu hỏi và nguyên nhân bắt buộc. Build/typecheck/lint đạt.
 - Trao đổi/tệp: 19 API tests tổng cộng đạt, gồm ẩn ghi chú và metadata/tải tệp nội bộ, tiếp tục sau phản hồi, kiểm tra định dạng và giới hạn 5 MB. Build/typecheck/lint đạt.
 - SLA: 23 API tests tổng cộng đạt. Kiểm tra snapshot/version, phản hồi đầu tiên, tạm dừng/tiếp tục, lọc vi phạm và áp dụng lại không xóa dấu vi phạm. Chính sách 24/7; chưa gửi cảnh báo nền.
+- Xác nhận/CSAT: 26 API tests tổng cộng đạt; chỉ người gửi đóng/mở lại/đánh giá, lưu revision và chu kỳ đánh giá, giữ ngân sách/vi phạm khi mở lại. Build/typecheck/lint đạt.

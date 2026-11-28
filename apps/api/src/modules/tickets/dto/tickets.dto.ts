@@ -63,6 +63,7 @@ export class TicketEventDto {
   @ApiProperty() createdAt!: string;
 }
 export class TicketDto {
+  @ApiProperty() reopenCount!: number;
   @ApiProperty({ type: SlaClockDto }) sla!: SlaClockDto;
   @ApiProperty() id!: string;
   @ApiProperty() code!: string;

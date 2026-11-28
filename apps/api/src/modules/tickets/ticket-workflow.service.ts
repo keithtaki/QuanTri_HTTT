@@ -45,9 +45,19 @@ export class TicketWorkflowService {
         const operate = canOperateTicket(actor, teams, ticket),
           manager = actor.roles.includes('MANAGER') && operate;
         const requester = ticket.requesterId === actor.id;
-        if (['CLOSED', 'CANCELLED', 'RESOLVED'].includes(ticket.status))
+        const decision = ['CLOSE', 'REOPEN'].includes(dto.action);
+        if (decision && !requester)
+          throw new ForbiddenException('Chỉ người gửi được xác nhận hoặc mở lại.');
+        if (
+          ['CLOSED', 'CANCELLED'].includes(ticket.status) ||
+          (ticket.status === 'RESOLVED' && !decision)
+        )
           throw new BadRequestException('Yêu cầu đã kết thúc xử lý.');
-        if (!operate && !(requester && ticket.status === 'NEW' && dto.action === 'CANCEL'))
+        if (
+          !operate &&
+          !decision &&
+          !(requester && ticket.status === 'NEW' && dto.action === 'CANCEL')
+        )
           throw new ForbiddenException('Bạn không có quyền thực hiện thao tác này.');
         const data: Prisma.TicketUncheckedUpdateInput = {};
         const note = dto.note?.trim() ?? '';
@@ -60,6 +70,20 @@ export class TicketWorkflowService {
             throw new BadRequestException('Nhập lý do, câu hỏi hoặc kết quả ít nhất 10 ký tự.');
         };
         switch (dto.action) {
+          case 'CLOSE':
+            requireState('RESOLVED');
+            data.status = 'CLOSED';
+            data.closedAt = new Date();
+            break;
+          case 'REOPEN':
+            requireState('RESOLVED');
+            requireNote();
+            data.status = 'IN_PROGRESS';
+            data.reopenCount = { increment: 1 };
+            data.resolvedAt = null;
+            data.resolution = null;
+            data.rootCauseId = null;
+            break;
           case 'APPLY_SLA':
             if (!manager) throw new ForbiddenException('Chỉ quản lý IT được áp dụng lại SLA.');
             requireNote();

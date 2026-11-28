@@ -4,9 +4,31 @@ import { TicketType } from '@prisma/client';
 export class WorkflowDto {
   @ApiProperty() @IsInt() @Min(0) version!: number;
   @ApiProperty({
-    enum: ['ACCEPT', 'APPLY_SLA', 'CLASSIFY', 'ASSIGN', 'START', 'WAIT', 'RESOLVE', 'CANCEL'],
+    enum: [
+      'ACCEPT',
+      'CLOSE',
+      'REOPEN',
+      'APPLY_SLA',
+      'CLASSIFY',
+      'ASSIGN',
+      'START',
+      'WAIT',
+      'RESOLVE',
+      'CANCEL',
+    ],
   })
-  @IsIn(['ACCEPT', 'APPLY_SLA', 'CLASSIFY', 'ASSIGN', 'START', 'WAIT', 'RESOLVE', 'CANCEL'])
+  @IsIn([
+    'ACCEPT',
+    'CLOSE',
+    'REOPEN',
+    'APPLY_SLA',
+    'CLASSIFY',
+    'ASSIGN',
+    'START',
+    'WAIT',
+    'RESOLVE',
+    'CANCEL',
+  ])
   action!: string;
   @ApiPropertyOptional() @IsOptional() @IsString() @MaxLength(100) teamId?: string;
   @ApiPropertyOptional() @IsOptional() @IsString() @MaxLength(100) assigneeId?: string;

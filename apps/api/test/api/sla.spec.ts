@@ -23,18 +23,15 @@ describe('SLA: snapshot, đồng hồ và bằng chứng', () => {
     ).id;
     serviceId = (await ctx.db.service.create({ data: { name: crypto.randomUUID(), teamId } })).id;
     ticketId = (
-      await user.agent
-        .post('/api/tickets')
-        .set('X-CSRF-Token', user.csrf)
-        .send({
-          requestId: crypto.randomUUID(),
-          title: 'Kiểm thử SLA',
-          description: 'Kiểm tra đồng hồ SLA và chính sách.',
-          serviceId,
-          type: 'INCIDENT',
-          impact: 1,
-          urgency: 1,
-        })
+      await user.agent.post('/api/tickets').set('X-CSRF-Token', user.csrf).send({
+        requestId: crypto.randomUUID(),
+        title: 'Kiểm thử SLA',
+        description: 'Kiểm tra đồng hồ SLA và chính sách.',
+        serviceId,
+        type: 'INCIDENT',
+        impact: 1,
+        urgency: 1,
+      })
     ).body.id as string;
   });
   afterAll(async () => {

@@ -3,6 +3,7 @@ import {
   ConflictException,
   Injectable,
   NotFoundException,
+  ForbiddenException,
 } from '@nestjs/common';
 import { createHash } from 'node:crypto';
 import { Prisma } from '@prisma/client';
@@ -22,6 +23,32 @@ export class TicketsService {
     private readonly org: OrganizationService,
     private readonly sla: SlaService,
   ) {}
+  async withFeedback(
+    id: string,
+    version: number,
+    actor: Actor,
+    save: (tx: Prisma.TransactionClient, cycle: number) => Promise<void>,
+  ) {
+    const teams = await this.org.teamIds(actor.id);
+    await this.repo.mutate(id, ticketScope(actor, teams), version, actor, async (row, tx) => {
+      if (row.requesterId !== actor.id)
+        throw new ForbiddenException('Chỉ người gửi được đánh giá.');
+      if (!['RESOLVED', 'CLOSED'].includes(row.status))
+        throw new BadRequestException('Chỉ đánh giá sau khi IT hoàn tất xử lý.');
+      await save(tx, row.reopenCount);
+      return {
+        events: {
+          create: {
+            actorId: actor.id,
+            actorName: actor.name,
+            action: 'FEEDBACK',
+            detail: 'Người gửi đã lưu phiên bản đánh giá mới.',
+          },
+        },
+      };
+    });
+    return { ok: true };
+  }
   async create(dto: CreateTicketDto, actor: Actor) {
     const { requestId, ...content } = dto;
     const fingerprint = createHash('sha256')
@@ -147,6 +174,7 @@ export class TicketsService {
       assigneeId: row.assigneeId,
       assigneeName: row.assignee?.name ?? null,
       version: row.version,
+      reopenCount: row.reopenCount,
       createdAt: row.createdAt.toISOString(),
       updatedAt: row.updatedAt.toISOString(),
       responseTargetMinutes: row.responseTargetMinutes,

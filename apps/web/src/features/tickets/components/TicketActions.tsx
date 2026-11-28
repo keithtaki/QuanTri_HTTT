@@ -69,6 +69,11 @@ export function TicketActions({
     )
       actions.push({ value: 'CANCEL', label: 'Hủy yêu cầu' });
   }
+  if (t.status === 'RESOLVED' && t.requesterId === actorId)
+    actions.push(
+      { value: 'CLOSE', label: 'Xác nhận đã khắc phục' },
+      { value: 'REOPEN', label: 'Mở lại yêu cầu' },
+    );
   if (!actions.length) return null;
   return (
     <section className="surface">
@@ -172,7 +177,7 @@ export function TicketActions({
               />
             </Form.Item>
           )}
-          {action !== 'ACCEPT' && (
+          {!['ACCEPT', 'CLOSE'].includes(action) && (
             <Form.Item
               name="note"
               label={
