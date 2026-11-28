@@ -33,3 +33,17 @@ export async function api<T>(path: string, options: RequestInit = {}): Promise<T
   return response.json() as Promise<T>;
 }
 export const json = (value: unknown) => JSON.stringify(value);
+
+export async function download(path: string, filename: string) {
+  const response = await fetch('/api' + path, { credentials: 'same-origin' });
+  if (!response.ok) {
+    const body = (await response.json()) as { message?: string };
+    throw new ApiError(response.status, body.message ?? 'Không xuất được báo cáo.');
+  }
+  const url = URL.createObjectURL(await response.blob());
+  const link = document.createElement('a');
+  link.href = url;
+  link.download = filename;
+  link.click();
+  setTimeout(() => URL.revokeObjectURL(url), 1000);
+}

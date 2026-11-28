@@ -415,6 +415,54 @@ export interface paths {
         patch?: never;
         trace?: never;
     };
+    "/api/reports/options": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get: operations["ReportsController_options"];
+        put?: never;
+        post?: never;
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/api/reports": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get: operations["ReportsController_summary"];
+        put?: never;
+        post?: never;
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/api/reports/export": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get: operations["ReportsController_export"];
+        put?: never;
+        post?: never;
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
 }
 export type webhooks = Record<string, never>;
 export interface components {
@@ -649,6 +697,49 @@ export interface components {
             version: number;
             rating: number;
             comment: string;
+        };
+        ReportOptionDto: {
+            id: string;
+            name: string;
+        };
+        ReportOptionsDto: {
+            teams: components["schemas"]["ReportOptionDto"][];
+            departments: components["schemas"]["ReportOptionDto"][];
+            services: components["schemas"]["ReportOptionDto"][];
+        };
+        ReportGroupDto: {
+            name: string;
+            count: number;
+        };
+        ReportDto: {
+            asOf: string;
+            created: number;
+            incidents: number;
+            requests: number;
+            completed: number;
+            backlog: number;
+            averageResponseMinutes: number | null;
+            responded: number;
+            unansweredCreated: number;
+            averageResolutionMinutes: number | null;
+            averageCalendarMinutes: number | null;
+            slaMet: number;
+            slaMetPercent: number | null;
+            ratings: number;
+            averageRating: number | null;
+            csatPercent: number | null;
+            ratingCoveragePercent: number | null;
+            reopened: number;
+            reopenEligible: number;
+            reopenPercent: number | null;
+            services: components["schemas"]["ReportGroupDto"][];
+            teams: components["schemas"]["ReportGroupDto"][];
+            departments: components["schemas"]["ReportGroupDto"][];
+            priorities: components["schemas"]["ReportGroupDto"][];
+            trend: components["schemas"]["ReportGroupDto"][];
+            causes: components["schemas"]["ReportGroupDto"][];
+            workload: components["schemas"]["ReportGroupDto"][];
+            backlogAge: components["schemas"]["ReportGroupDto"][];
         };
     };
     responses: never;
@@ -1324,6 +1415,77 @@ export interface operations {
         };
         responses: {
             201: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content?: never;
+            };
+        };
+    };
+    ReportsController_options: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ReportOptionsDto"];
+                };
+            };
+        };
+    };
+    ReportsController_summary: {
+        parameters: {
+            query: {
+                from: string;
+                to: string;
+                serviceId?: string;
+                teamId?: string;
+                departmentId?: string;
+                priority?: "P1" | "P2" | "P3" | "P4";
+                type?: "INCIDENT" | "SERVICE_REQUEST";
+            };
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ReportDto"];
+                };
+            };
+        };
+    };
+    ReportsController_export: {
+        parameters: {
+            query: {
+                from: string;
+                to: string;
+                serviceId?: string;
+                teamId?: string;
+                departmentId?: string;
+                priority?: "P1" | "P2" | "P3" | "P4";
+                type?: "INCIDENT" | "SERVICE_REQUEST";
+            };
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            200: {
                 headers: {
                     [name: string]: unknown;
                 };

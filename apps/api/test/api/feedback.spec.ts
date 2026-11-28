@@ -15,18 +15,15 @@ describe('Xác nhận, mở lại và CSAT', () => {
     ).id;
     serviceId = (await ctx.db.service.create({ data: { name: crypto.randomUUID(), teamId } })).id;
     ticketId = (
-      await user.agent
-        .post('/api/tickets')
-        .set('X-CSRF-Token', user.csrf)
-        .send({
-          requestId: crypto.randomUUID(),
-          title: 'Đánh giá dịch vụ',
-          description: 'Mô tả yêu cầu để đánh giá dịch vụ.',
-          serviceId,
-          type: 'SERVICE_REQUEST',
-          impact: 3,
-          urgency: 3,
-        })
+      await user.agent.post('/api/tickets').set('X-CSRF-Token', user.csrf).send({
+        requestId: crypto.randomUUID(),
+        title: 'Đánh giá dịch vụ',
+        description: 'Mô tả yêu cầu để đánh giá dịch vụ.',
+        serviceId,
+        type: 'SERVICE_REQUEST',
+        impact: 3,
+        urgency: 3,
+      })
     ).body.id as string;
   });
   afterAll(async () => {

@@ -1,3 +1,4 @@
+import { ReportsModule } from './modules/reports/reports.module';
 import { Module } from '@nestjs/common';
 import { FeedbackModule } from './modules/feedback/feedback.module';
 import { DatabaseModule } from './database/database.module';
@@ -15,6 +16,7 @@ import { TicketsModule } from './modules/tickets/tickets.module';
     CatalogModule,
     TicketsModule,
     FeedbackModule,
+    ReportsModule,
   ],
 })
 export class AppModule {}

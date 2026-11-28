@@ -8,6 +8,7 @@ import {
 } from '@ant-design/icons';
 import { Navigate, Route, Routes, useLocation, useNavigate } from 'react-router-dom';
 import { TicketListPage, CreateTicketPage, TicketDetailPage } from '@/features/tickets';
+import { ReportsPage } from '@/features/reports';
 import { SlaPoliciesPage } from '@/features/sla';
 import { AdminPage } from '@/features/admin';
 import { useQueryClient } from '@tanstack/react-query';
@@ -54,6 +55,9 @@ export function App() {
           onClick={({ key }) => navigate(key)}
           items={[
             { key: '/tickets', icon: <InboxOutlined />, label: 'Yêu cầu hỗ trợ' },
+            ...(session.user.roles.includes('MANAGER')
+              ? [{ key: '/reports', icon: <InboxOutlined />, label: 'Báo cáo dịch vụ' }]
+              : []),
             ...(session.user.roles.includes('ADMIN')
               ? [
                   { key: '/admin', icon: <SettingOutlined />, label: 'Quản trị' },
@@ -76,6 +80,16 @@ export function App() {
         </header>
         <main className="workspace">
           <Routes>
+            <Route
+              path="/reports"
+              element={
+                session.user.roles.includes('MANAGER') ? (
+                  <ReportsPage />
+                ) : (
+                  <Result status="403" title="Không đủ quyền" />
+                )
+              }
+            />
             <Route
               path="/sla"
               element={

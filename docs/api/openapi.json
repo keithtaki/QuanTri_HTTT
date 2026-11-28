@@ -1038,6 +1038,196 @@
           "feedback"
         ]
       }
+    },
+    "/api/reports/options": {
+      "get": {
+        "operationId": "ReportsController_options",
+        "parameters": [],
+        "responses": {
+          "200": {
+            "description": "",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ReportOptionsDto"
+                }
+              }
+            }
+          }
+        },
+        "tags": [
+          "reports"
+        ]
+      }
+    },
+    "/api/reports": {
+      "get": {
+        "operationId": "ReportsController_summary",
+        "parameters": [
+          {
+            "name": "from",
+            "required": true,
+            "in": "query",
+            "schema": {
+              "type": "string"
+            }
+          },
+          {
+            "name": "to",
+            "required": true,
+            "in": "query",
+            "schema": {
+              "type": "string"
+            }
+          },
+          {
+            "name": "serviceId",
+            "required": false,
+            "in": "query",
+            "schema": {
+              "type": "string"
+            }
+          },
+          {
+            "name": "teamId",
+            "required": false,
+            "in": "query",
+            "schema": {
+              "type": "string"
+            }
+          },
+          {
+            "name": "departmentId",
+            "required": false,
+            "in": "query",
+            "schema": {
+              "type": "string"
+            }
+          },
+          {
+            "name": "priority",
+            "required": false,
+            "in": "query",
+            "schema": {
+              "type": "string",
+              "enum": [
+                "P1",
+                "P2",
+                "P3",
+                "P4"
+              ]
+            }
+          },
+          {
+            "name": "type",
+            "required": false,
+            "in": "query",
+            "schema": {
+              "type": "string",
+              "enum": [
+                "INCIDENT",
+                "SERVICE_REQUEST"
+              ]
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": "",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ReportDto"
+                }
+              }
+            }
+          }
+        },
+        "tags": [
+          "reports"
+        ]
+      }
+    },
+    "/api/reports/export": {
+      "get": {
+        "operationId": "ReportsController_export",
+        "parameters": [
+          {
+            "name": "from",
+            "required": true,
+            "in": "query",
+            "schema": {
+              "type": "string"
+            }
+          },
+          {
+            "name": "to",
+            "required": true,
+            "in": "query",
+            "schema": {
+              "type": "string"
+            }
+          },
+          {
+            "name": "serviceId",
+            "required": false,
+            "in": "query",
+            "schema": {
+              "type": "string"
+            }
+          },
+          {
+            "name": "teamId",
+            "required": false,
+            "in": "query",
+            "schema": {
+              "type": "string"
+            }
+          },
+          {
+            "name": "departmentId",
+            "required": false,
+            "in": "query",
+            "schema": {
+              "type": "string"
+            }
+          },
+          {
+            "name": "priority",
+            "required": false,
+            "in": "query",
+            "schema": {
+              "type": "string",
+              "enum": [
+                "P1",
+                "P2",
+                "P3",
+                "P4"
+              ]
+            }
+          },
+          {
+            "name": "type",
+            "required": false,
+            "in": "query",
+            "schema": {
+              "type": "string",
+              "enum": [
+                "INCIDENT",
+                "SERVICE_REQUEST"
+              ]
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": ""
+          }
+        },
+        "tags": [
+          "reports"
+        ]
+      }
     }
   },
   "info": {
@@ -2030,6 +2220,215 @@
           "version",
           "rating",
           "comment"
+        ]
+      },
+      "ReportOptionDto": {
+        "type": "object",
+        "properties": {
+          "id": {
+            "type": "string"
+          },
+          "name": {
+            "type": "string"
+          }
+        },
+        "required": [
+          "id",
+          "name"
+        ]
+      },
+      "ReportOptionsDto": {
+        "type": "object",
+        "properties": {
+          "teams": {
+            "type": "array",
+            "items": {
+              "$ref": "#/components/schemas/ReportOptionDto"
+            }
+          },
+          "departments": {
+            "type": "array",
+            "items": {
+              "$ref": "#/components/schemas/ReportOptionDto"
+            }
+          },
+          "services": {
+            "type": "array",
+            "items": {
+              "$ref": "#/components/schemas/ReportOptionDto"
+            }
+          }
+        },
+        "required": [
+          "teams",
+          "departments",
+          "services"
+        ]
+      },
+      "ReportGroupDto": {
+        "type": "object",
+        "properties": {
+          "name": {
+            "type": "string"
+          },
+          "count": {
+            "type": "number"
+          }
+        },
+        "required": [
+          "name",
+          "count"
+        ]
+      },
+      "ReportDto": {
+        "type": "object",
+        "properties": {
+          "asOf": {
+            "type": "string"
+          },
+          "created": {
+            "type": "number"
+          },
+          "incidents": {
+            "type": "number"
+          },
+          "requests": {
+            "type": "number"
+          },
+          "completed": {
+            "type": "number"
+          },
+          "backlog": {
+            "type": "number"
+          },
+          "averageResponseMinutes": {
+            "type": "number",
+            "nullable": true
+          },
+          "responded": {
+            "type": "number"
+          },
+          "unansweredCreated": {
+            "type": "number"
+          },
+          "averageResolutionMinutes": {
+            "type": "number",
+            "nullable": true
+          },
+          "averageCalendarMinutes": {
+            "type": "number",
+            "nullable": true
+          },
+          "slaMet": {
+            "type": "number"
+          },
+          "slaMetPercent": {
+            "type": "number",
+            "nullable": true
+          },
+          "ratings": {
+            "type": "number"
+          },
+          "averageRating": {
+            "type": "number",
+            "nullable": true
+          },
+          "csatPercent": {
+            "type": "number",
+            "nullable": true
+          },
+          "ratingCoveragePercent": {
+            "type": "number",
+            "nullable": true
+          },
+          "reopened": {
+            "type": "number"
+          },
+          "reopenEligible": {
+            "type": "number"
+          },
+          "reopenPercent": {
+            "type": "number",
+            "nullable": true
+          },
+          "services": {
+            "type": "array",
+            "items": {
+              "$ref": "#/components/schemas/ReportGroupDto"
+            }
+          },
+          "teams": {
+            "type": "array",
+            "items": {
+              "$ref": "#/components/schemas/ReportGroupDto"
+            }
+          },
+          "departments": {
+            "type": "array",
+            "items": {
+              "$ref": "#/components/schemas/ReportGroupDto"
+            }
+          },
+          "priorities": {
+            "type": "array",
+            "items": {
+              "$ref": "#/components/schemas/ReportGroupDto"
+            }
+          },
+          "trend": {
+            "type": "array",
+            "items": {
+              "$ref": "#/components/schemas/ReportGroupDto"
+            }
+          },
+          "causes": {
+            "type": "array",
+            "items": {
+              "$ref": "#/components/schemas/ReportGroupDto"
+            }
+          },
+          "workload": {
+            "type": "array",
+            "items": {
+              "$ref": "#/components/schemas/ReportGroupDto"
+            }
+          },
+          "backlogAge": {
+            "type": "array",
+            "items": {
+              "$ref": "#/components/schemas/ReportGroupDto"
+            }
+          }
+        },
+        "required": [
+          "asOf",
+          "created",
+          "incidents",
+          "requests",
+          "completed",
+          "backlog",
+          "averageResponseMinutes",
+          "responded",
+          "unansweredCreated",
+          "averageResolutionMinutes",
+          "averageCalendarMinutes",
+          "slaMet",
+          "slaMetPercent",
+          "ratings",
+          "averageRating",
+          "csatPercent",
+          "ratingCoveragePercent",
+          "reopened",
+          "reopenEligible",
+          "reopenPercent",
+          "services",
+          "teams",
+          "departments",
+          "priorities",
+          "trend",
+          "causes",
+          "workload",
+          "backlogAge"
         ]
       }
     }
