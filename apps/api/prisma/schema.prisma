@@ -139,6 +139,8 @@ model Ticket {
  closedAt DateTime?
  reopenCount Int @default(0)
  events TicketEvent[]
+ comments TicketComment[]
+ attachments Attachment[]
  @@unique([requesterId,requestId])
  @@index([requesterId,createdAt])
  @@index([teamId,status])
@@ -153,6 +155,31 @@ model TicketEvent {
  actorName String
  action String
  detail String
+ internal Boolean @default(false)
+ createdAt DateTime @default(now())
+ @@index([ticketId,createdAt])
+}
+model TicketComment {
+ id String @id @default(cuid())
+ ticketId String
+ ticket Ticket @relation(fields:[ticketId],references:[id],onDelete:Cascade)
+ actorId String
+ actorName String
+ body String
+ internal Boolean @default(false)
+ createdAt DateTime @default(now())
+ @@index([ticketId,createdAt])
+}
+model Attachment {
+ id String @id @default(cuid())
+ ticketId String
+ ticket Ticket @relation(fields:[ticketId],references:[id],onDelete:Cascade)
+ actorId String
+ actorName String
+ filename String
+ storageKey String @unique
+ contentType String
+ size Int
  internal Boolean @default(false)
  createdAt DateTime @default(now())
  @@index([ticketId,createdAt])

@@ -3,6 +3,12 @@ import type { components } from '@/shared/api/generated/schema';
 export type Ticket = components['schemas']['TicketDto'];
 export type CreateTicket = components['schemas']['CreateTicketDto'];
 export const ticketsApi = {
+  conversation: (id: string) =>
+    api<components['schemas']['ConversationDto']>('/tickets/' + id + '/conversation'),
+  comment: (id: string, body: components['schemas']['CommentInputDto']) =>
+    api('/tickets/' + id + '/comments', { method: 'POST', body: json(body) }),
+  upload: (id: string, body: FormData) =>
+    api('/tickets/' + id + '/attachments', { method: 'POST', body }),
   options: (id: string, teamId: string) =>
     api<components['schemas']['WorkflowOptionsDto']>(
       '/tickets/' + id + '/options?' + new URLSearchParams({ teamId }),

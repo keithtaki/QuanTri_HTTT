@@ -21,18 +21,15 @@ describe('Workflow và cập nhật đồng thời', () => {
     serviceId = (await ctx.db.service.create({ data: { name: crypto.randomUUID(), teamId } })).id;
     causeId = (await ctx.db.rootCause.create({ data: { name: crypto.randomUUID() } })).id;
     ticketId = (
-      await user.agent
-        .post('/api/tickets')
-        .set('X-CSRF-Token', user.csrf)
-        .send({
-          requestId: crypto.randomUUID(),
-          title: 'Sự cố quy trình',
-          description: 'Mô tả sự cố kiểm tra quy trình.',
-          serviceId,
-          type: 'INCIDENT',
-          impact: 2,
-          urgency: 2,
-        })
+      await user.agent.post('/api/tickets').set('X-CSRF-Token', user.csrf).send({
+        requestId: crypto.randomUUID(),
+        title: 'Sự cố quy trình',
+        description: 'Mô tả sự cố kiểm tra quy trình.',
+        serviceId,
+        type: 'INCIDENT',
+        impact: 2,
+        urgency: 2,
+      })
     ).body.id as string;
   });
   afterAll(async () => {

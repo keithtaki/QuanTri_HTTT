@@ -13,6 +13,19 @@ export type TicketRecord = Prisma.TicketGetPayload<{ include: typeof ticketInclu
 @Injectable()
 export class TicketsRepository {
   constructor(private readonly db: PrismaService) {}
+  async conversation(ticketId: string, internal: boolean) {
+    const where = { ticketId, ...(internal ? {} : { internal: false }) };
+    const [comments, attachments] = await this.db.$transaction([
+      this.db.ticketComment.findMany({ where, orderBy: { createdAt: 'asc' } }),
+      this.db.attachment.findMany({ where, orderBy: { createdAt: 'asc' } }),
+    ]);
+    return { comments, attachments };
+  }
+  attachment(ticketId: string, id: string, internal: boolean) {
+    return this.db.attachment.findFirst({
+      where: { id, ticketId, ...(internal ? {} : { internal: false }) },
+    });
+  }
   mutate(
     id: string,
     scope: Prisma.TicketWhereInput,

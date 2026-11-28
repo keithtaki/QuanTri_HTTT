@@ -11,7 +11,7 @@ module.exports = {
           experimentalDecorators: true,
           emitDecoratorMetadata: true,
           esModuleInterop: true,
-          types: ['node', 'jest'],
+          types: ['node', 'jest', 'multer'],
         },
       },
     ],

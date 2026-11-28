@@ -1,4 +1,6 @@
 import { Module } from '@nestjs/common';
+import { TicketConversationService } from './ticket-conversation.service';
+import { TicketConversationController } from './ticket-conversation.controller';
 import { UsersModule } from '../users/users.module';
 import { TicketWorkflowService } from './ticket-workflow.service';
 import { CatalogModule } from '../service-catalog/catalog.module';
@@ -8,8 +10,8 @@ import { TicketsService } from './tickets.service';
 import { TicketsRepository } from './tickets.repository';
 @Module({
   imports: [CatalogModule, OrganizationModule, UsersModule],
-  controllers: [TicketsController],
-  providers: [TicketsService, TicketsRepository, TicketWorkflowService],
+  controllers: [TicketsController, TicketConversationController],
+  providers: [TicketsService, TicketsRepository, TicketWorkflowService, TicketConversationService],
   exports: [TicketsService],
 })
 export class TicketsModule {}

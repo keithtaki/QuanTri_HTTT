@@ -1,3 +1,4 @@
+import { TicketConversation } from '../components/TicketConversation';
 import { TicketActions } from '../components/TicketActions';
 import { Descriptions, Timeline, Typography } from 'antd';
 import { Link, useParams } from 'react-router-dom';
@@ -36,6 +37,7 @@ export function TicketDetailPage({ actorId, isManager }: { actorId: string; isMa
           </div>
           <div className="detail-grid">
             <div className="stack">
+              <TicketConversation ticket={t} />
               <section className="surface">
                 <Typography.Title level={4}>Nội dung yêu cầu</Typography.Title>
                 <div className="prose">{t.description}</div>

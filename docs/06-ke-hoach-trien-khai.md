@@ -8,7 +8,7 @@ Nhánh: `HoangGia`. Thực hiện tuần tự trong một phiên làm việc, kh
 2. [x] Quản trị danh mục: tài khoản/vai trò, phòng ban, nhóm IT, dịch vụ, nguyên nhân; dữ liệu ngừng hoạt động giữ lịch sử.
 3. [x] Yêu cầu hỗ trợ: tạo ticket, mã duy nhất, phân loại/ưu tiên, tìm kiếm/lọc/phân trang và giới hạn dữ liệu theo người/nhóm.
 4. [x] Điều phối và workflow: tiếp nhận, phân công/nhận việc, xử lý, chờ bổ sung, kết quả, hủy; lịch sử và chống ghi đè đồng thời.
-5. [ ] Trao đổi và tệp: bình luận công khai/nội bộ, tệp đính kèm có giới hạn và kiểm soát quyền.
+5. [x] Trao đổi và tệp: bình luận công khai/nội bộ, tệp đính kèm có giới hạn và kiểm soát quyền.
 6. [ ] SLA: snapshot chính sách, phản hồi đầu tiên, tạm dừng/tiếp tục, vi phạm không bị xóa, bộ lọc cảnh báo và cấu hình chính sách.
 7. [ ] Xác nhận và đánh giá: đóng/mở lại, CSAT, giữ lịch sử đánh giá qua các lần mở lại.
 8. [ ] Báo cáo: khối lượng, backlog, SLA, thời gian xử lý, nguyên nhân, mức hài lòng, tải nhân viên và CSV theo quyền.
@@ -28,3 +28,4 @@ Các mục chỉ được đánh dấu hoàn tất sau khi có code và kiểm t
 
 - Chức năng ticket: 11 API tests tổng cộng, 10 unit cases và 1 component test đạt; build/typecheck/lint đạt. Kiểm tra gồm idempotency không phụ thuộc thứ tự JSON, ma trận ưu tiên, lọc và cách ly dữ liệu.
 - Workflow: 15 API tests tổng cộng đạt; kiểm tra xung đột đồng thời, phân công hợp lệ, thứ tự trạng thái, câu hỏi và nguyên nhân bắt buộc. Build/typecheck/lint đạt.
+- Trao đổi/tệp: 19 API tests tổng cộng đạt, gồm ẩn ghi chú và metadata/tải tệp nội bộ, tiếp tục sau phản hồi, kiểm tra định dạng và giới hạn 5 MB. Build/typecheck/lint đạt.
