@@ -4,7 +4,9 @@
 
 **Trạng thái: tài liệu nghiên cứu và đề xuất, chưa triển khai phần mềm.** Repository này chỉ chứa tài liệu. Các chức năng, sơ đồ, thư viện và mốc phát triển bên dưới là phương án để xem xét trước khi lập trình, không phải tính năng đã hoạt động.
 
-Ngày cập nhật: **25/11/2026**.
+Ngày cập nhật: **28/11/2026**.
+
+> **Dành cho AI và lập trình viên:** trước khi tạo hoặc sửa code, phải đọc và tuân thủ [quy ước cấu trúc dự án và luật viết code](#project-rules) trong README này. Hiện tại chỉ thống nhất thiết kế; bắt đầu lập trình khi có yêu cầu triển khai.
 
 ## Hệ thống giải quyết vấn đề gì?
 
@@ -82,6 +84,169 @@ flowchart TB
 ```
 
 Mũi tên nét đứt là phần mở rộng. Khi chỉ cần hiển thị SLA trên giao diện, backend có thể tính từ dữ liệu thời gian; chưa cần Redis/BullMQ. Khi bổ sung thông báo nền, outbox giữ sự kiện cùng transaction nghiệp vụ trước khi chuyển sang hàng đợi. Các đường phân phối FE và API nên dùng cùng origin để đơn giản hóa xác thực và cấu hình trình duyệt.
+
+<a id="project-rules"></a>
+
+## Quy ước cấu trúc dự án và luật viết code
+
+### 1. Phạm vi áp dụng
+
+Các quy tắc dưới đây áp dụng cho toàn bộ code do AI hoặc lập trình viên tạo mới, sửa đổi và review trong repository này. Đây là cấu trúc đích cho giai đoạn triển khai, **chưa phải các thư mục hoặc lệnh đã tồn tại**. Chỉ tạo thư mục khi có file phục vụ chức năng tương ứng.
+
+- Dùng **monorepo với npm workspaces**: FE ở `apps/web`, BE ở `apps/api`; backend giữ kiến trúc modular monolith. Cách tổ chức này giúp quản lý FE/BE và thay đổi hợp đồng API trong cùng repository. [Cơ chế npm workspaces](https://docs.npmjs.com/cli/using-npm/workspaces/).
+- Giữ stack đã chọn: React + TypeScript + Vite + Ant Design; NestJS + TypeScript trên Node.js; Prisma + PostgreSQL. Đổi stack hoặc thêm dịch vụ hạ tầng phải xuất phát từ yêu cầu đã thống nhất.
+- `package.json` gốc khai báo `private: true` và `workspaces: ["apps/*"]`. Dùng **một `package-lock.json` ở gốc**, cài dependency từ gốc và khai báo dependency vào đúng workspace sử dụng nó.
+- Quy tắc trong README là chuẩn chung của dự án. Khi yêu cầu mới làm thay đổi cấu trúc, cập nhật mục này cùng thay đổi liên quan để tài liệu và code thống nhất.
+
+### 2. Cây thư mục chuẩn
+
+```text
+QuanTri_HTTT/
+├── apps/
+│   ├── web/                         # React + Vite
+│   │   ├── public/                  # Tài nguyên công khai, không chứa tệp ticket
+│   │   ├── src/
+│   │   │   ├── app/                 # Router, providers, layout toàn ứng dụng
+│   │   │   ├── features/            # Mỗi nghiệp vụ một thư mục
+│   │   │   ├── shared/
+│   │   │   │   ├── api/             # HTTP client và kiểu API sinh từ OpenAPI
+│   │   │   │   ├── ui/              # Component dùng chung giữa các feature
+│   │   │   │   ├── lib/             # Hàm tiện ích không gắn nghiệp vụ riêng
+│   │   │   │   └── config/          # Cấu hình công khai của FE
+│   │   │   ├── test/                # Thiết lập test và helper dùng chung
+│   │   │   └── main.tsx
+│   │   ├── index.html
+│   │   ├── package.json
+│   │   ├── tsconfig.json
+│   │   └── vite.config.ts
+│   └── api/                         # NestJS modular monolith
+│       ├── src/
+│       │   ├── config/              # Đọc và kiểm tra cấu hình môi trường
+│       │   ├── common/              # Filter, pipe, decorator dùng chung
+│       │   ├── database/            # Nest module và provider quản lý Prisma
+│       │   ├── modules/             # Module nghiệp vụ
+│       │   ├── app.module.ts
+│       │   └── main.ts
+│       ├── prisma/                  # Schema, migration, seed theo phiên bản đã chốt
+│       ├── test/
+│       │   ├── integration/         # Kiểm thử tích hợp PostgreSQL
+│       │   └── api/                 # Kiểm thử HTTP bằng Supertest
+│       ├── package.json
+│       ├── tsconfig.json
+│       └── nest-cli.json
+├── tests/
+│   └── e2e/                         # Playwright kiểm thử luồng FE + BE
+├── infra/
+│   ├── docker/                      # Dockerfile, cấu hình Compose
+│   └── nginx/                       # Reverse proxy và phân phối FE
+├── docs/                            # Phân tích, thiết kế, hướng dẫn vận hành
+├── scripts/                         # Công cụ phát triển, sinh hợp đồng API
+├── .github/workflows/               # CI khi bắt đầu triển khai
+├── .env.example                     # Tên biến và giá trị mẫu không chứa bí mật
+├── .gitignore
+├── package.json                     # Workspaces và các lệnh điều phối
+├── package-lock.json
+├── tsconfig.base.json               # Quy tắc TypeScript chung
+├── eslint.config.mjs                # Lint và kiểm soát ranh giới import
+├── .prettierrc.json                 # Format code thống nhất
+├── playwright.config.ts
+└── README.md
+```
+
+Cấu hình riêng của Prisma, Jest và Vitest đặt trong workspace tương ứng theo bộ phiên bản được chốt. Tệp runtime như upload, log, backup và dữ liệu PostgreSQL nằm ở volume/storage; không nằm trong mã nguồn hoặc `public/` của FE.
+
+### 3. Frontend: tổ chức theo feature
+
+Các feature dự kiến gồm `auth`, `tickets`, `service-catalog`, `sla`, `reports`, `feedback`, `admin`. Chỉ mở feature khi triển khai phần nghiệp vụ tương ứng; màn hình quản trị tài khoản/danh mục có thể thuộc `admin`.
+
+Ví dụ một feature:
+
+```text
+apps/web/src/features/tickets/
+├── api/
+│   └── tickets.api.ts               # Endpoint của ticket, dùng HTTP client chung
+├── components/
+│   ├── TicketForm.tsx
+│   └── TicketForm.test.tsx
+├── hooks/
+│   └── useTickets.ts                # TanStack Query, query key và mutation
+├── pages/
+│   ├── TicketListPage.tsx
+│   └── TicketDetailPage.tsx
+├── types/
+│   └── ticket-view.types.ts         # Kiểu phục vụ UI, không sao chép model DB
+└── index.ts                        # Chỉ export những thành phần cần dùng bên ngoài
+```
+
+- `app/` lắp ghép router, provider, layout và các feature. Component/page gọi hook hoặc lớp API của feature; mọi HTTP request dùng client chung tại `shared/api/` để thống nhất cookie, CSRF và xử lý lỗi.
+- TanStack Query quản lý dữ liệu server; Ant Design Form quản lý form. State giao diện đơn giản đặt gần component sử dụng.
+- Code chỉ một feature dùng thì giữ trong feature đó. Chuyển sang `shared/` khi có nhu cầu dùng chung rõ ràng và không phụ thuộc nghiệp vụ riêng.
+- Hướng import: `app → features → shared`. `shared` không import `features` hoặc `app`; các feature không import nội bộ của nhau. Luồng phối hợp nhiều feature được lắp ghép ở `app` qua export công khai của từng feature.
+- Phân quyền hiển thị chỉ hỗ trợ giao diện. Quyền truy cập ticket, chuyển trạng thái và kết quả SLA cuối cùng phải do backend quyết định.
+
+### 4. Backend: tổ chức theo module nghiệp vụ
+
+Các module dự kiến gồm `auth`, `users`, `organization`, `service-catalog`, `tickets`, `sla`, `feedback`, `reports`. `organization` quản lý phòng ban/nhóm IT; bình luận, tệp đính kèm và lịch sử ticket nằm trong module `tickets` ở bản đầu. Tránh tạo hai nơi cùng sở hữu một nghiệp vụ.
+
+Ví dụ một module:
+
+```text
+apps/api/src/modules/tickets/
+├── dto/
+│   ├── create-ticket.dto.ts
+│   ├── update-ticket.dto.ts
+│   └── ticket-response.dto.ts
+├── policies/
+│   └── ticket-access.policy.ts      # Quyền trên từng ticket
+├── tickets.controller.ts
+├── tickets.service.ts
+├── tickets.service.spec.ts
+├── tickets.repository.ts
+└── tickets.module.ts
+```
+
+- **Controller:** nhận request đã qua guard/validation, gọi service và trả response DTO. Không đặt truy vấn Prisma hoặc toàn bộ luật nghiệp vụ trong controller.
+- **Service:** điều phối use case, workflow, quyền theo đối tượng và transaction. Rule tính toán phức tạp có thể tách vào `domain/` hoặc `policies/` trong chính module để kiểm thử độc lập.
+- **Repository:** tập trung truy vấn Prisma cho dữ liệu module sở hữu; nhận transaction context từ service khi thao tác nhiều bước phải nguyên tử. `database/` quản lý provider Prisma và vòng đời kết nối dùng chung.
+- **DTO:** định nghĩa đầu vào/đầu ra của API; validation lúc chạy và OpenAPI phải khớp DTO. Model Prisma dùng nội bộ lớp dữ liệu, không trả thẳng cho FE.
+- **Module:** đăng ký controller/provider và chỉ export provider được công bố để dùng chung, như service hoặc guard. Module khác gọi service được export, không truy cập repository hoặc bảng của module sở hữu để bỏ qua rule nghiệp vụ. Truy vấn báo cáo chỉ đọc được phép tổng hợp nhiều bảng trong repository của `reports`, vẫn phải lọc theo quyền.
+- Giữ hướng phụ thuộc không vòng: các module có thể dùng `common`, `config`, `database`; các lớp dùng chung này không import ngược module nghiệp vụ. Guard xác thực thuộc `auth`; chính sách chỉ liên quan ticket thuộc `tickets`.
+- Khi bổ sung BullMQ, đặt processor trong module sở hữu tác vụ; worker gọi lại service nghiệp vụ. Tách bootstrap/tiến trình worker khi cần, không nhân bản rule SLA hoặc workflow.
+
+### 5. Đặt tên, import và format
+
+- Tên thư mục và file nghiệp vụ dùng tiếng Anh, `kebab-case`: `service-catalog`, `create-ticket.dto.ts`. React component/page dùng `PascalCase.tsx`; custom hook dùng `useXxx.ts`.
+- Class, interface và type dùng `PascalCase`; biến/hàm dùng `camelCase`; hằng số cấu hình bất biến dùng `UPPER_SNAKE_CASE`. Nội dung giao diện và thông báo cho người dùng dùng tiếng Việt.
+- TypeScript bật `strict`; xử lý dữ liệu chưa biết bằng `unknown` và validation. Không dùng `any`, `@ts-ignore` hoặc tắt lint để che lỗi; ngoại lệ kỹ thuật phải cục bộ và có lý do.
+- Mỗi app dùng alias `@/` trỏ tới `src/` của chính app, cấu hình đồng bộ cho TypeScript, build và test runner. FE và BE giao tiếp qua API; không import mã nguồn xuyên `apps/web` và `apps/api`.
+- Dùng ESLint và Prettier chung; bổ sung kiểm tra ranh giới import trong ESLint khi triển khai. Comment giải thích lý do hoặc rule nghiệp vụ khó thấy, không lặp lại dòng code.
+
+### 6. Hợp đồng API, dữ liệu và cấu hình
+
+- Request/response DTO ở backend là nguồn mô tả hợp đồng. Xuất OpenAPI và sinh kiểu API cho FE vào `apps/web/src/shared/api/generated/`; không sửa tay file sinh tự động. Công cụ sinh và phiên bản được chốt khi triển khai; kiểm tra thay đổi hợp đồng trong CI.
+- Đổi trạng thái ticket, cập nhật SLA và ghi lịch sử phải cùng transaction; các repository tham gia phải dùng cùng transaction context. Quy tắc quyền, lịch làm việc và SLA tuân theo [tài liệu nghiệp vụ](docs/01-tong-quan-va-nghiep-vu.md) và [thiết kế dữ liệu](docs/03-kien-truc-va-du-lieu.md).
+- Mọi thay đổi cấu trúc CSDL cần migration có phiên bản; không sửa migration đã áp dụng trên môi trường dùng chung. Seed chỉ chứa dữ liệu mẫu an toàn; test tích hợp dùng PostgreSQL dành riêng cho test.
+- BE đọc cấu hình qua `config/` và kiểm tra biến bắt buộc lúc khởi động; tránh đọc `process.env` rải rác trong nghiệp vụ. Biến đưa vào bundle FE được xem là công khai. `.env.example` chỉ ghi tên biến, mô tả/giá trị mẫu; secret thực tế không được commit.
+- Giữ phương án session/cookie và CSRF đã mô tả trong thiết kế. Log có mã truy vết nhưng không chứa mật khẩu, session token hoặc nội dung nhạy cảm không cần thiết.
+
+### 7. Quy ước kiểm thử và lệnh dự án
+
+- Unit test BE đặt cạnh code với hậu tố `.spec.ts`; test component/hook FE dùng `.test.tsx` hoặc `.test.ts`. Test tích hợp PostgreSQL nằm trong `apps/api/test/integration`; test HTTP dùng Supertest nằm trong `apps/api/test/api`; Playwright nằm trong `tests/e2e`.
+- Các file setup/fixture dùng chung đặt tại thư mục test tương ứng. Mock dùng cho unit test; kiểm thử transaction, ràng buộc và đồng thời phải dùng PostgreSQL thử nghiệm.
+- Khi tạo workspace, khai báo các script gốc thống nhất: `dev:web`, `dev:api`, `lint`, `format:check`, `typecheck`, `test`, `test:integration`, `test:api`, `test:e2e`, `build`, `api:generate`. Script gốc điều phối workspace tương ứng; `test` chạy unit/component test, các suite cần DB hoặc trình duyệt tách riêng.
+- Node.js/npm và dependency phải được khóa phiên bản tương thích; CI cài bằng `npm ci` sau khi đã có lockfile. Các script bắt buộc phải thất bại khi kiểm tra lỗi; không dùng lệnh giả hoặc bỏ qua lỗi để tạo kết quả đạt.
+
+**Ở giai đoạn tài liệu hiện tại, chưa có các script trên để chạy.** Khi bắt đầu code, cập nhật README với lệnh chạy thật, biến môi trường và cách chuẩn bị DB test; chỉ báo kiểm tra đạt khi đã thực thi thành công.
+
+### 8. Checklist bắt buộc cho AI trước khi bàn giao code
+
+1. Đọc README và tài liệu nghiệp vụ/kiến trúc liên quan; xác định phần được yêu cầu triển khai.
+2. Xác định feature/module sở hữu thay đổi, tìm code sẵn có để tái sử dụng và đặt file đúng cây thư mục chuẩn.
+3. Giữ ranh giới import, phân lớp và stack; không tạo thêm cấu trúc song song cho cùng chức năng.
+4. Khi thay đổi API/CSDL/cấu hình, cập nhật đồng bộ DTO, OpenAPI/kiểu FE, migration, `.env.example` và tài liệu có liên quan.
+5. Với thay đổi hành vi nghiệp vụ, bổ sung hoặc sửa test phù hợp; đặc biệt kiểm tra quyền, trạng thái, SLA và transaction bị ảnh hưởng. Chỉnh tài liệu thuần túy chỉ cần kiểm tra nội dung, liên kết và diff.
+6. Chạy lint, format check, typecheck, test và build phù hợp với code đã thay đổi; chạy suite tích hợp/API/E2E khi luồng tương ứng bị ảnh hưởng. Nêu rõ kiểm tra nào chưa chạy và lý do.
+7. Review diff để bảo đảm chỉ có file thuộc phạm vi, không có secret, dữ liệu thật hoặc build artifact; báo các phần đã đổi và kết quả kiểm tra thực tế.
 
 ## Đọc tài liệu theo thứ tự
 
