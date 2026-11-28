@@ -1,0 +1,27 @@
+# Kế hoạch triển khai MVP
+
+Nhánh: `HoangGia`. Thực hiện tuần tự trong một phiên làm việc, không dùng sub-agent. Mỗi chức năng có commit riêng sau kiểm tra phù hợp. Phạm vi là MVP trong tài liệu 01–04; email nền, SSO, CMDB và phê duyệt điện tử vẫn là mở rộng.
+
+## Thứ tự và tiêu chí hoàn thành
+
+1. [ ] Nền tảng và tài khoản: npm workspaces, PostgreSQL/Prisma, NestJS/React, đăng nhập, session có thể thu hồi, CSRF, phân quyền và giao diện ứng dụng.
+2. [ ] Quản trị danh mục: tài khoản/vai trò, phòng ban, nhóm IT, dịch vụ, nguyên nhân; dữ liệu ngừng hoạt động giữ lịch sử.
+3. [ ] Yêu cầu hỗ trợ: tạo ticket, mã duy nhất, phân loại/ưu tiên, tìm kiếm/lọc/phân trang và giới hạn dữ liệu theo người/nhóm.
+4. [ ] Điều phối và workflow: tiếp nhận, phân công/nhận việc, xử lý, chờ bổ sung, kết quả, hủy; lịch sử và chống ghi đè đồng thời.
+5. [ ] Trao đổi và tệp: bình luận công khai/nội bộ, tệp đính kèm có giới hạn và kiểm soát quyền.
+6. [ ] SLA: snapshot chính sách, phản hồi đầu tiên, tạm dừng/tiếp tục, vi phạm không bị xóa, bộ lọc cảnh báo và cấu hình chính sách.
+7. [ ] Xác nhận và đánh giá: đóng/mở lại, CSAT, giữ lịch sử đánh giá qua các lần mở lại.
+8. [ ] Báo cáo: khối lượng, backlog, SLA, thời gian xử lý, nguyên nhân, mức hài lòng, tải nhân viên và CSV theo quyền.
+9. [ ] Hoàn thiện và vận hành: OpenAPI/kiểu FE, kiểm thử API trên PostgreSQL, E2E đa vai trò, responsive, Docker/CI, backup/restore và hướng dẫn chạy.
+
+## Giả định triển khai
+
+- Web nội bộ tiếng Việt, thời gian lưu UTC và hiển thị theo Asia/Ho_Chi_Minh; chính sách SLA mẫu dùng 24/7, cấu hình theo ưu tiên và có thể theo dịch vụ.
+- Một người có nhiều vai trò; ADMIN quản trị cấu hình, không tự có quyền đọc ticket của người khác. MANAGER/TECHNICIAN chỉ xử lý trong nhóm được giao.
+- Bản đầu dùng session PostgreSQL, polling khi cần; không yêu cầu Redis để hiển thị SLA.
+- Dữ liệu seed chỉ là dữ liệu mẫu; mật khẩu do môi trường cung cấp, không có tài khoản sản xuất mặc định.
+- Công nghệ khóa theo bộ phiên bản thực sự kiểm thử. PostgreSQL cục bộ dành riêng cho kiểm tra, không sử dụng CSDL của ứng dụng khác trên máy.
+
+## Bằng chứng
+
+Các mục chỉ được đánh dấu hoàn tất sau khi có code và kiểm tra. Kết quả, giới hạn và các lệnh kiểm thử thực tế được cập nhật tại đây và tài liệu vận hành khi hoàn thành.
