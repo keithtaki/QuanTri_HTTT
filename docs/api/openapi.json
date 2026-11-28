@@ -514,6 +514,69 @@
         ]
       }
     },
+    "/api/tickets/{id}/options": {
+      "get": {
+        "operationId": "TicketsController_options",
+        "parameters": [
+          {
+            "name": "id",
+            "required": true,
+            "in": "path",
+            "schema": {
+              "type": "string"
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": "",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/WorkflowOptionsDto"
+                }
+              }
+            }
+          }
+        },
+        "tags": [
+          "tickets"
+        ]
+      }
+    },
+    "/api/tickets/{id}/actions": {
+      "post": {
+        "operationId": "TicketsController_act",
+        "parameters": [
+          {
+            "name": "id",
+            "required": true,
+            "in": "path",
+            "schema": {
+              "type": "string"
+            }
+          }
+        ],
+        "requestBody": {
+          "required": true,
+          "content": {
+            "application/json": {
+              "schema": {
+                "$ref": "#/components/schemas/WorkflowDto"
+              }
+            }
+          }
+        },
+        "responses": {
+          "200": {
+            "description": ""
+          }
+        },
+        "tags": [
+          "tickets"
+        ]
+      }
+    },
     "/api/tickets": {
       "get": {
         "operationId": "TicketsController_list",
@@ -1058,6 +1121,94 @@
         "required": [
           "name",
           "teamId"
+        ]
+      },
+      "OperatorOptionDto": {
+        "type": "object",
+        "properties": {
+          "id": {
+            "type": "string"
+          },
+          "name": {
+            "type": "string"
+          }
+        },
+        "required": [
+          "id",
+          "name"
+        ]
+      },
+      "WorkflowOptionsDto": {
+        "type": "object",
+        "properties": {
+          "operators": {
+            "type": "array",
+            "items": {
+              "$ref": "#/components/schemas/OperatorOptionDto"
+            }
+          },
+          "teams": {
+            "type": "array",
+            "items": {
+              "$ref": "#/components/schemas/OperatorOptionDto"
+            }
+          }
+        },
+        "required": [
+          "operators",
+          "teams"
+        ]
+      },
+      "WorkflowDto": {
+        "type": "object",
+        "properties": {
+          "version": {
+            "type": "number"
+          },
+          "action": {
+            "type": "string",
+            "enum": [
+              "ACCEPT",
+              "CLASSIFY",
+              "ASSIGN",
+              "START",
+              "WAIT",
+              "RESOLVE",
+              "CANCEL"
+            ]
+          },
+          "teamId": {
+            "type": "string"
+          },
+          "assigneeId": {
+            "type": "string"
+          },
+          "serviceId": {
+            "type": "string"
+          },
+          "type": {
+            "type": "string",
+            "enum": [
+              "INCIDENT",
+              "SERVICE_REQUEST"
+            ]
+          },
+          "impact": {
+            "type": "number"
+          },
+          "urgency": {
+            "type": "number"
+          },
+          "rootCauseId": {
+            "type": "string"
+          },
+          "note": {
+            "type": "string"
+          }
+        },
+        "required": [
+          "version",
+          "action"
         ]
       },
       "Object": {

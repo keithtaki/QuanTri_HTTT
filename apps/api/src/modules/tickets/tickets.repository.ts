@@ -1,4 +1,4 @@
-import { Injectable } from '@nestjs/common';
+import { Injectable, ConflictException, NotFoundException } from '@nestjs/common';
 import { PrismaService } from '@/database/prisma.service';
 import { Prisma } from '@prisma/client';
 export const ticketInclude = {
@@ -13,6 +13,33 @@ export type TicketRecord = Prisma.TicketGetPayload<{ include: typeof ticketInclu
 @Injectable()
 export class TicketsRepository {
   constructor(private readonly db: PrismaService) {}
+  mutate(
+    id: string,
+    scope: Prisma.TicketWhereInput,
+    version: number,
+    build: (
+      row: TicketRecord,
+      tx: Prisma.TransactionClient,
+    ) => Promise<Prisma.TicketUncheckedUpdateInput>,
+  ) {
+    return this.db.$transaction(async (tx) => {
+      const row = await tx.ticket.findFirst({
+        where: { AND: [{ id }, scope] },
+        include: ticketInclude,
+      });
+      if (!row) throw new NotFoundException('Không tìm thấy yêu cầu trong phạm vi truy cập.');
+      if (row.version !== version)
+        throw new ConflictException('Yêu cầu vừa thay đổi. Vui lòng tải lại trước khi thao tác.');
+      const data = await build(row, tx);
+      const changed = await tx.ticket.updateMany({
+        where: { id, version },
+        data: { version: { increment: 1 } },
+      });
+      if (changed.count !== 1)
+        throw new ConflictException('Có người vừa cập nhật yêu cầu. Vui lòng tải lại.');
+      return tx.ticket.update({ where: { id }, data, include: ticketInclude });
+    });
+  }
   find(id: string, scope: Prisma.TicketWhereInput) {
     return this.db.ticket.findFirst({ where: { AND: [{ id }, scope] }, include: ticketInclude });
   }

@@ -1,10 +1,11 @@
+import { TicketActions } from '../components/TicketActions';
 import { Descriptions, Timeline, Typography } from 'antd';
 import { Link, useParams } from 'react-router-dom';
 import { useQuery } from '@tanstack/react-query';
 import { QueryState } from '@/shared/ui/QueryState';
 import { ticketsApi } from '../api/tickets.api';
 import { dateTime, PriorityTag, StatusTag, typeLabels } from '../components/TicketLabels';
-export function TicketDetailPage() {
+export function TicketDetailPage({ actorId, isManager }: { actorId: string; isManager: boolean }) {
   const { id = '' } = useParams();
   const query = useQuery({
     queryKey: ['ticket', id],
@@ -53,7 +54,7 @@ export function TicketDetailPage() {
                     content: (
                       <>
                         <strong>{e.actorName}</strong>
-                        <div className="prose">{e.detail}</div>
+                        <div className="prose">{eventText(e.detail)}</div>
                         <span className="muted small">{dateTime(e.createdAt)}</span>
                       </>
                     ),
@@ -62,6 +63,7 @@ export function TicketDetailPage() {
               </section>
             </div>
             <aside className="stack">
+              <TicketActions ticket={t} actorId={actorId} isManager={isManager} />
               <section className="surface">
                 <Typography.Title level={4}>Thông tin yêu cầu</Typography.Title>
                 <Descriptions
@@ -86,4 +88,24 @@ export function TicketDetailPage() {
       )}
     </>
   );
+}
+
+function eventText(detail: string) {
+  try {
+    const value = JSON.parse(detail) as {
+      note?: string;
+      from?: { status?: string };
+      to?: { status?: string };
+    };
+    return [
+      value.to?.status
+        ? value.from?.status + ' → ' + value.to.status
+        : 'Đã cập nhật thông tin xử lý.',
+      value.note,
+    ]
+      .filter(Boolean)
+      .join('\n');
+  } catch {
+    return detail;
+  }
 }

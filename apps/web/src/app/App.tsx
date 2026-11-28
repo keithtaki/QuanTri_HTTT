@@ -84,7 +84,15 @@ export function App() {
             />
             <Route path="/tickets" element={<TicketListPage />} />
             <Route path="/tickets/new" element={<CreateTicketPage />} />
-            <Route path="/tickets/:id" element={<TicketDetailPage />} />
+            <Route
+              path="/tickets/:id"
+              element={
+                <TicketDetailPage
+                  actorId={session.user.id}
+                  isManager={session.user.roles.includes('MANAGER')}
+                />
+              }
+            />
             <Route path="*" element={<Navigate to="/tickets" replace />} />
           </Routes>
         </main>

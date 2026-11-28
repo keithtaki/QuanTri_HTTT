@@ -255,6 +255,38 @@ export interface paths {
         patch: operations["CatalogController_updateCause"];
         trace?: never;
     };
+    "/api/tickets/{id}/options": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get: operations["TicketsController_options"];
+        put?: never;
+        post?: never;
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/api/tickets/{id}/actions": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get?: never;
+        put?: never;
+        post: operations["TicketsController_act"];
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
     "/api/tickets": {
         parameters: {
             query?: never;
@@ -365,6 +397,28 @@ export interface components {
             active?: boolean;
             description?: string;
             teamId: string;
+        };
+        OperatorOptionDto: {
+            id: string;
+            name: string;
+        };
+        WorkflowOptionsDto: {
+            operators: components["schemas"]["OperatorOptionDto"][];
+            teams: components["schemas"]["OperatorOptionDto"][];
+        };
+        WorkflowDto: {
+            version: number;
+            /** @enum {string} */
+            action: "ACCEPT" | "CLASSIFY" | "ASSIGN" | "START" | "WAIT" | "RESOLVE" | "CANCEL";
+            teamId?: string;
+            assigneeId?: string;
+            serviceId?: string;
+            /** @enum {string} */
+            type?: "INCIDENT" | "SERVICE_REQUEST";
+            impact?: number;
+            urgency?: number;
+            rootCauseId?: string;
+            note?: string;
         };
         Object: Record<string, never>;
         TicketEventDto: {
@@ -804,6 +858,50 @@ export interface operations {
                 content: {
                     "application/json": components["schemas"]["NamedDto"];
                 };
+            };
+        };
+    };
+    TicketsController_options: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path: {
+                id: string;
+            };
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["WorkflowOptionsDto"];
+                };
+            };
+        };
+    };
+    TicketsController_act: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path: {
+                id: string;
+            };
+            cookie?: never;
+        };
+        requestBody: {
+            content: {
+                "application/json": components["schemas"]["WorkflowDto"];
+            };
+        };
+        responses: {
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content?: never;
             };
         };
     };
