@@ -17,6 +17,7 @@ export async function api<T>(path: string, options: RequestInit = {}): Promise<T
   if (options.method && !['GET', 'HEAD'].includes(options.method))
     headers.set('X-CSRF-Token', csrf);
   const response = await fetch('/api' + path, { ...options, headers, credentials: 'same-origin' });
+  if (response.status === 401) window.dispatchEvent(new Event('itsm:unauthorized'));
   if (!response.ok) {
     const body = (await response
       .json()
@@ -36,6 +37,7 @@ export const json = (value: unknown) => JSON.stringify(value);
 
 export async function download(path: string, filename: string) {
   const response = await fetch('/api' + path, { credentials: 'same-origin' });
+  if (response.status === 401) window.dispatchEvent(new Event('itsm:unauthorized'));
   if (!response.ok) {
     const body = (await response.json()) as { message?: string };
     throw new ApiError(response.status, body.message ?? 'Không xuất được báo cáo.');

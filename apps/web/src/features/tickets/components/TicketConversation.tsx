@@ -125,8 +125,13 @@ export function TicketConversation({ ticket: t }: { ticket: Ticket }) {
             </label>
             <div style={{ marginTop: 8 }}>
               <Space wrap>
+                <Button onClick={() => document.getElementById('ticket-file')?.click()}>
+                  Chọn tệp
+                </Button>
+                <span className="small">{file?.name ?? 'Chưa chọn tệp'}</span>
                 <input
                   id="ticket-file"
+                  className="sr-only"
                   type="file"
                   accept=".png,.jpg,.jpeg,.pdf,.txt"
                   key={upload.isSuccess ? 'uploaded' : 'pending'}

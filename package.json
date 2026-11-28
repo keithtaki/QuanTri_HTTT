@@ -19,7 +19,7 @@
     "test": "npm run test --workspaces",
     "test:api": "node scripts/run-env.mjs --test npm run test:api --workspace @itsm/api",
     "test:integration": "node scripts/run-env.mjs --test npm run test:integration --workspace @itsm/api",
-    "test:e2e": "node scripts/run-env.mjs playwright test",
+    "test:e2e": "node scripts/run-env.mjs --test node node_modules/@playwright/test/cli.js test",
     "db:generate": "npm run db:generate --workspace @itsm/api",
     "db:migrate": "node scripts/run-env.mjs npm run db:migrate --workspace @itsm/api",
     "db:seed": "node scripts/run-env.mjs npm run db:seed --workspace @itsm/api",
@@ -35,5 +35,9 @@
     "prettier": "3.10.1",
     "typescript": "5.9.3",
     "typescript-eslint": "8.74.0"
+  },
+  "overrides": {
+    "deepmerge-ts": "8.0.2",
+    "effect": "3.22.1"
   }
 }

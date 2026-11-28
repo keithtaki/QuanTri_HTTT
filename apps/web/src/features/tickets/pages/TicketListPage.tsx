@@ -1,7 +1,7 @@
 import { useState } from 'react';
-import { Button, DatePicker, Empty, Input, Select, Table, Typography } from 'antd';
+import { Button, DatePicker, Empty, Input, Select, Table, Typography, Grid } from 'antd';
 import { PlusOutlined } from '@ant-design/icons';
-import { Link } from 'react-router-dom';
+import { Link, useNavigate } from 'react-router-dom';
 import { useQuery } from '@tanstack/react-query';
 import { QueryState } from '@/shared/ui/QueryState';
 import { ticketsApi } from '../api/tickets.api';
@@ -13,6 +13,8 @@ import {
   typeLabels,
 } from '../components/TicketLabels';
 export function TicketListPage() {
+  const screens = Grid.useBreakpoint();
+  const navigate = useNavigate();
   const [filters, setFilters] = useState<Record<string, string>>({ page: '1', pageSize: '20' });
   const change = (key: string, value?: string) =>
     setFilters((f) => {
@@ -33,11 +35,13 @@ export function TicketListPage() {
           <Typography.Title level={2}>Yêu cầu hỗ trợ</Typography.Title>
           <p className="muted">Theo dõi yêu cầu của bạn và hàng đợi thuộc nhóm phụ trách.</p>
         </div>
-        <Link to="/tickets/new">
-          <Button type="primary" icon={<PlusOutlined />}>
-            Gửi yêu cầu
-          </Button>
-        </Link>
+        <Button
+          type="primary"
+          icon={<PlusOutlined aria-hidden="true" />}
+          onClick={() => navigate('/tickets/new')}
+        >
+          Gửi yêu cầu
+        </Button>
       </div>
       <section className="surface">
         <div className="toolbar">
@@ -111,8 +115,8 @@ export function TicketListPage() {
                 delete n.from;
                 delete n.to;
                 if (v?.[0] && v?.[1]) {
-                  n.from = v[0].startOf('day').toISOString();
-                  n.to = v[1].endOf('day').toISOString();
+                  n.from = v[0].format('YYYY-MM-DD') + 'T00:00:00+07:00';
+                  n.to = v[1].format('YYYY-MM-DD') + 'T23:59:59.999+07:00';
                 }
                 return n;
               })
@@ -128,7 +132,7 @@ export function TicketListPage() {
           <Table
             rowKey="id"
             dataSource={query.data.items}
-            scroll={{ x: 900 }}
+            scroll={screens.md ? { x: 900 } : undefined}
             locale={{
               emptyText: (
                 <Empty description="Chưa có yêu cầu phù hợp. Hãy điều chỉnh bộ lọc hoặc gửi yêu cầu mới." />
@@ -155,16 +159,30 @@ export function TicketListPage() {
                     <div className="small muted">
                       {t.serviceName} · {typeLabels[t.type]}
                     </div>
+                    <div className="mobile-ticket-meta">
+                      <StatusTag status={t.status} />
+                      <PriorityTag priority={t.priority} />
+                      <p>
+                        {t.assigneeName ?? 'Chưa phân công'} · {dateTime(t.createdAt)}
+                      </p>
+                    </div>
                   </>
                 ),
               },
-              { title: 'Trạng thái', dataIndex: 'status', render: (s) => <StatusTag status={s} /> },
               {
+                responsive: ['md'],
+                title: 'Trạng thái',
+                dataIndex: 'status',
+                render: (s) => <StatusTag status={s} />,
+              },
+              {
+                responsive: ['md'],
                 title: 'Ưu tiên',
                 dataIndex: 'priority',
                 render: (p) => <PriorityTag priority={p} />,
               },
               {
+                responsive: ['md'],
                 title: 'Phụ trách',
                 key: 'assignment',
                 render: (_, t) => (
@@ -174,7 +192,12 @@ export function TicketListPage() {
                   </>
                 ),
               },
-              { title: 'Ngày gửi (GMT+7)', dataIndex: 'createdAt', render: dateTime },
+              {
+                responsive: ['md'],
+                title: 'Ngày gửi (GMT+7)',
+                dataIndex: 'createdAt',
+                render: dateTime,
+              },
             ]}
           />
         )}

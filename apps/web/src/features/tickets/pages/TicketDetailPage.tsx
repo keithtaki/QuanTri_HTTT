@@ -7,7 +7,13 @@ import { Link, useParams } from 'react-router-dom';
 import { useQuery } from '@tanstack/react-query';
 import { QueryState } from '@/shared/ui/QueryState';
 import { ticketsApi } from '../api/tickets.api';
-import { dateTime, PriorityTag, StatusTag, typeLabels } from '../components/TicketLabels';
+import {
+  dateTime,
+  PriorityTag,
+  StatusTag,
+  typeLabels,
+  statusLabels,
+} from '../components/TicketLabels';
 export function TicketDetailPage({ actorId, isManager }: { actorId: string; isManager: boolean }) {
   const { id = '' } = useParams();
   const query = useQuery({
@@ -39,8 +45,6 @@ export function TicketDetailPage({ actorId, isManager }: { actorId: string; isMa
           </div>
           <div className="detail-grid">
             <div className="stack">
-              <TicketConversation ticket={t} />
-              <TicketFeedback ticket={t} actorId={actorId} />
               <section className="surface">
                 <Typography.Title level={4}>Nội dung yêu cầu</Typography.Title>
                 <div className="prose">{t.description}</div>
@@ -52,6 +56,8 @@ export function TicketDetailPage({ actorId, isManager }: { actorId: string; isMa
                   </>
                 )}
               </section>
+              <TicketConversation ticket={t} />
+              <TicketFeedback ticket={t} actorId={actorId} />
               <section className="surface">
                 <Typography.Title level={4}>Lịch sử xử lý</Typography.Title>
                 <Timeline
@@ -105,7 +111,9 @@ function eventText(detail: string) {
     };
     return [
       value.to?.status
-        ? value.from?.status + ' → ' + value.to.status
+        ? (statusLabels[value.from?.status as keyof typeof statusLabels] ?? value.from?.status) +
+          ' → ' +
+          (statusLabels[value.to.status as keyof typeof statusLabels] ?? value.to.status)
         : 'Đã cập nhật thông tin xử lý.',
       value.note,
     ]

@@ -1,23 +1,20 @@
 import { Alert, Button, Form, Input, InputNumber, Select, Table, Typography } from 'antd';
 import { useMutation, useQuery, useQueryClient } from '@tanstack/react-query';
-import { api, json } from '@/shared/api/http';
-import type { components } from '@/shared/api/generated/schema';
+import { slaApi } from '../api/sla.api';
 import { QueryState } from '@/shared/ui/QueryState';
-type Policy = components['schemas']['SlaPolicyDto'];
 export function SlaPoliciesPage() {
   const [form] = Form.useForm();
   const cache = useQueryClient();
   const query = useQuery({
     queryKey: ['sla-policies'],
-    queryFn: () => api<Policy[]>('/sla/policies'),
+    queryFn: slaApi.policies,
   });
   const catalog = useQuery({
     queryKey: ['catalog'],
-    queryFn: () => api<components['schemas']['CatalogDto']>('/catalog'),
+    queryFn: slaApi.catalog,
   });
   const mutation = useMutation({
-    mutationFn: (body: components['schemas']['SlaPolicyInputDto']) =>
-      api('/sla/policies', { method: 'POST', body: json(body) }),
+    mutationFn: slaApi.create,
     onSuccess: async () => {
       form.resetFields();
       await cache.invalidateQueries({ queryKey: ['sla-policies'] });

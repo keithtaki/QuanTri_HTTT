@@ -96,7 +96,11 @@ export function AdminPage() {
           <Typography.Title level={2}>Quản trị hệ thống</Typography.Title>
           <p className="muted">Tài khoản, đơn vị hỗ trợ và danh mục dùng chung.</p>
         </div>
-        <Button type="primary" icon={<PlusOutlined />} onClick={() => edit(null)}>
+        <Button
+          type="primary"
+          icon={<PlusOutlined aria-hidden="true" />}
+          onClick={() => edit(null)}
+        >
           Thêm {labels[kind].toLowerCase()}
         </Button>
       </div>
@@ -151,7 +155,7 @@ export function AdminPage() {
               {
                 title: 'Thao tác',
                 render: (_, row) => (
-                  <Button icon={<EditOutlined />} onClick={() => edit(row)}>
+                  <Button icon={<EditOutlined aria-hidden="true" />} onClick={() => edit(row)}>
                     Sửa
                   </Button>
                 ),

@@ -19,6 +19,9 @@ ReactDOM.createRoot(document.getElementById('root')!).render(
           borderRadius: 8,
           fontFamily: '"Segoe UI",system-ui,sans-serif',
           colorText: '#20332e',
+          colorTextPlaceholder: '#64736c',
+          colorTextSecondary: '#64736c',
+          colorTextDescription: '#64736c',
           colorBgLayout: '#f4f6f5',
         },
         components: {

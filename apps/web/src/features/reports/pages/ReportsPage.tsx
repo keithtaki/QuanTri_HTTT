@@ -59,7 +59,11 @@ export function ReportsPage() {
             lý.
           </p>
         </div>
-        <Button icon={<DownloadOutlined />} loading={exporting} onClick={() => void exportCsv()}>
+        <Button
+          icon={<DownloadOutlined aria-hidden="true" />}
+          loading={exporting}
+          onClick={() => void exportCsv()}
+        >
           Xuất yêu cầu trong kỳ (CSV)
         </Button>
       </div>
@@ -158,7 +162,8 @@ export function ReportsPage() {
                         dataKey="count"
                         stroke="#216855"
                         strokeWidth={2}
-                        dot={false}
+                        dot={r.trend.length === 1}
+                        isAnimationActive={false}
                       />
                     </LineChart>
                   </ResponsiveContainer>
@@ -174,7 +179,12 @@ export function ReportsPage() {
                       <XAxis type="number" allowDecimals={false} />
                       <YAxis dataKey="name" type="category" width={130} tick={{ fontSize: 12 }} />
                       <Tooltip />
-                      <Bar name="Yêu cầu" dataKey="count" fill="#216855" />
+                      <Bar
+                        isAnimationActive={false}
+                        name="Yêu cầu"
+                        dataKey="count"
+                        fill="#216855"
+                      />
                     </BarChart>
                   </ResponsiveContainer>
                 ) : (

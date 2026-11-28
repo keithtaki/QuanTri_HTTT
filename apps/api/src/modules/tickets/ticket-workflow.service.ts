@@ -183,6 +183,7 @@ export class TicketWorkflowService {
             detail: JSON.stringify({
               from: {
                 status: ticket.status,
+                slaSnapshot: ticket.slaSnapshot,
                 teamId: ticket.teamId,
                 assigneeId: ticket.assigneeId,
                 type: ticket.type,

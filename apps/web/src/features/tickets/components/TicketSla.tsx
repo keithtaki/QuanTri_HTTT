@@ -40,8 +40,9 @@ export function TicketSla({ ticket: t }: { ticket: Ticket }) {
               {key === 'resolution' && s.paused && status === 'BREACHED' && <Tag>Tạm dừng</Tag>}
             </p>
             <div className="tabular">
-              {Math.ceil(Math.abs(remaining))} phút {remaining < 0 ? 'vượt ngân sách' : 'còn lại'} /{' '}
-              {target} phút
+              {status === 'MET' || status === 'CANCELLED'
+                ? `${Math.ceil(target - remaining)} phút đã dùng / ${target} phút`
+                : `${Math.ceil(Math.abs(remaining))} phút ${remaining < 0 ? 'vượt ngân sách' : 'còn lại'} / ${target} phút`}
             </div>
             {due && <div className="small muted">Hạn: {dateTime(due)} (GMT+7)</div>}
           </div>

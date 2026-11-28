@@ -20,7 +20,7 @@ export function LoginPage({ onLogin }: { onLogin: (session: Session) => void }) 
     <main className="login-page">
       <section className="login-intro">
         <div className="brand">
-          <CustomerServiceOutlined /> ITSM
+          <CustomerServiceOutlined aria-hidden="true" /> ITSM
         </div>
         <Typography.Title>
           Hỗ trợ đúng lúc.
@@ -43,7 +43,11 @@ export function LoginPage({ onLogin }: { onLogin: (session: Session) => void }) 
               { type: 'email', message: 'Email chưa đúng định dạng.' },
             ]}
           >
-            <Input prefix={<MailOutlined />} autoComplete="username" size="large" />
+            <Input
+              prefix={<MailOutlined aria-hidden="true" />}
+              autoComplete="username"
+              size="large"
+            />
           </Form.Item>
           <Form.Item
             name="password"
@@ -51,7 +55,7 @@ export function LoginPage({ onLogin }: { onLogin: (session: Session) => void }) 
             rules={[{ required: true, message: 'Nhập mật khẩu.' }]}
           >
             <Input.Password
-              prefix={<LockOutlined />}
+              prefix={<LockOutlined aria-hidden="true" />}
               autoComplete="current-password"
               size="large"
             />

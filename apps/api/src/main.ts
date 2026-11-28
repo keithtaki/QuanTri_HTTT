@@ -3,6 +3,6 @@ import { settings } from './config/config';
 async function main() {
   const { app } = await buildApp();
   app.enableShutdownHooks();
-  await app.listen(settings().port, '127.0.0.1');
+  await app.listen(settings().port, settings().host);
 }
 void main();

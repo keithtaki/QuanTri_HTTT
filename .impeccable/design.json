@@ -1,0 +1,15 @@
+{
+  "schemaVersion": 2,
+  "generatedAt": "2026-11-28T10:20:00Z",
+  "title": "Design System: ITSM",
+  "extensions": {
+    "breakpoints": [
+      { "name": "mobile", "value": "600px" },
+      { "name": "ticket-list", "value": "767px" },
+      { "name": "report-grid", "value": "900px" },
+      { "name": "navigation", "value": "991px" }
+    ],
+    "focus": { "outline": "3px solid #4d8f78", "offset": "3px" },
+    "reducedMotion": "Tắt hoạt ảnh không cần thiết khi prefers-reduced-motion: reduce."
+  }
+}

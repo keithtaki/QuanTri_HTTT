@@ -138,7 +138,7 @@ export class TicketsService {
       const number = Number(query.search.replace(/^IT-/i, ''));
       filters.OR = [
         { title: { contains: query.search, mode: 'insensitive' } },
-        ...(Number.isInteger(number) && number > 0 ? [{ number }] : []),
+        ...(Number.isInteger(number) && number > 0 && number <= 2147483647 ? [{ number }] : []),
       ];
     }
     const [rows, total] = await this.repo.list(

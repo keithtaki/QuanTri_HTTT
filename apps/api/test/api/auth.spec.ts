@@ -57,6 +57,14 @@ describe('Session và CSRF trên PostgreSQL', () => {
       .expect(200);
     await request(app.getHttpServer()).get('/api/auth/me').set('Cookie', oldCookie).expect(401);
   });
+  it('phiên hết hạn không được đọc dữ liệu và phiên mới vẫn hoạt động', async () => {
+    const agent = request.agent(app.getHttpServer());
+    await agent.post('/api/auth/login').send({ email, password }).expect(200);
+    await db.session.updateMany({ where: { userId }, data: { expiresAt: new Date(0) } });
+    await agent.get('/api/auth/me').expect(401);
+    await agent.post('/api/auth/login').send({ email, password }).expect(200);
+    await agent.get('/api/auth/me').expect(200);
+  });
   it('khóa tài khoản vô hiệu hóa phiên đang hoạt động', async () => {
     const agent = request.agent(app.getHttpServer());
     await agent.post('/api/auth/login').send({ email, password }).expect(200);

@@ -107,7 +107,13 @@ export class ReportsService {
         completed.filter((t) => t.type === 'INCIDENT'),
         (t) => t.rootCause?.name ?? 'Chưa xác định',
       ),
-      workload: group(backlog, (t) => (t.assignee?.name ?? 'Chưa phân công') + ' · ' + t.team.name),
+      workload: group(
+        backlog,
+        (t) =>
+          (t.assignee ? t.assignee.name + ' (' + t.assigneeId?.slice(-6) + ')' : 'Chưa phân công') +
+          ' · ' +
+          t.team.name,
+      ),
       backlogAge: group(backlog, (t) => {
         const days = (now.getTime() - t.createdAt.getTime()) / 86400000;
         return days < 1
