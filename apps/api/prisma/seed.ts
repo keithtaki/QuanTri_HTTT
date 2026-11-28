@@ -24,6 +24,47 @@ async function seed() {
       create: { ...user, passwordHash },
       update: {},
     });
-  console.log('Đã tạo tài khoản mẫu nếu chưa tồn tại; mật khẩu lấy từ SEED_PASSWORD.');
+  const department = await db.department.upsert({
+    where: { name: 'Văn phòng' },
+    create: { name: 'Văn phòng' },
+    update: {},
+  });
+  const team = await db.team.upsert({
+    where: { name: 'IT Helpdesk' },
+    create: { name: 'IT Helpdesk' },
+    update: {},
+  });
+  for (const email of ['manager@itsm.local', 'tech@itsm.local']) {
+    const user = await db.user.findUniqueOrThrow({ where: { email } });
+    await db.teamMember.upsert({
+      where: { userId_teamId: { userId: user.id, teamId: team.id } },
+      create: { userId: user.id, teamId: team.id },
+      update: {},
+    });
+  }
+  await db.user.updateMany({
+    where: { departmentId: null },
+    data: { departmentId: department.id },
+  });
+  for (const [name, description] of [
+    ['Mạng & kết nối', 'Wifi, mạng nội bộ và kết nối Internet'],
+    ['Tài khoản & truy cập', 'Tài khoản, mật khẩu và quyền truy cập'],
+    ['Phần mềm nghiệp vụ', 'Cài đặt và hỗ trợ ứng dụng'],
+    ['Thiết bị văn phòng', 'Máy tính, máy in và thiết bị ngoại vi'],
+  ])
+    await db.service.upsert({
+      where: { name },
+      create: { name, description, teamId: team.id },
+      update: {},
+    });
+  for (const name of [
+    'Cấu hình chưa đúng',
+    'Lỗi phần mềm',
+    'Sự cố phần cứng',
+    'Kết nối mạng',
+    'Chưa xác định',
+  ])
+    await db.rootCause.upsert({ where: { name }, create: { name }, update: {} });
+  console.log('Đã tạo tài khoản và danh mục mẫu nếu chưa tồn tại; mật khẩu lấy từ SEED_PASSWORD.');
 }
 seed().finally(() => db.$disconnect());

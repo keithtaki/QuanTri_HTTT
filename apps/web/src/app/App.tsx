@@ -1,6 +1,13 @@
 import { useEffect, useState } from 'react';
 import { Button, Layout, Menu, Result, Spin, Typography } from 'antd';
-import { CustomerServiceOutlined, LogoutOutlined, InboxOutlined } from '@ant-design/icons';
+import {
+  CustomerServiceOutlined,
+  LogoutOutlined,
+  InboxOutlined,
+  SettingOutlined,
+} from '@ant-design/icons';
+import { Navigate, Route, Routes, useLocation, useNavigate } from 'react-router-dom';
+import { AdminPage } from '@/features/admin';
 import { useQueryClient } from '@tanstack/react-query';
 import { authApi, LoginPage, type Session } from '@/features/auth';
 import { setCsrf } from '@/shared/api/http';
@@ -8,6 +15,8 @@ export function App() {
   const [session, setSession] = useState<Session | null>(null);
   const [loading, setLoading] = useState(true);
   const cache = useQueryClient();
+  const location = useLocation();
+  const navigate = useNavigate();
   useEffect(() => {
     authApi
       .me()
@@ -39,8 +48,14 @@ export function App() {
         </div>
         <Menu
           theme="dark"
-          selectedKeys={['tickets']}
-          items={[{ key: 'tickets', icon: <InboxOutlined />, label: 'Yêu cầu hỗ trợ' }]}
+          selectedKeys={[location.pathname.startsWith('/admin') ? '/admin' : '/tickets']}
+          onClick={({ key }) => navigate(key)}
+          items={[
+            { key: '/tickets', icon: <InboxOutlined />, label: 'Yêu cầu hỗ trợ' },
+            ...(session.user.roles.includes('ADMIN')
+              ? [{ key: '/admin', icon: <SettingOutlined />, label: 'Quản trị' }]
+              : []),
+          ]}
         />
         <div className="sidebar-footer">Trung tâm dịch vụ CNTT</div>
       </Layout.Sider>
@@ -55,12 +70,32 @@ export function App() {
           </div>
         </header>
         <main className="workspace">
-          <Typography.Title level={2}>Yêu cầu hỗ trợ</Typography.Title>
-          <Result
-            status="info"
-            title="Tài khoản đã sẵn sàng"
-            subTitle="Các phân hệ nghiệp vụ đang được triển khai theo kế hoạch trên nhánh HoangGia."
-          />
+          <Routes>
+            <Route
+              path="/admin"
+              element={
+                session.user.roles.includes('ADMIN') ? (
+                  <AdminPage />
+                ) : (
+                  <Result status="403" title="Không đủ quyền" />
+                )
+              }
+            />
+            <Route
+              path="/tickets"
+              element={
+                <>
+                  <Typography.Title level={2}>Yêu cầu hỗ trợ</Typography.Title>
+                  <Result
+                    status="info"
+                    title="Tài khoản đã sẵn sàng"
+                    subTitle="Phân hệ ticket đang được triển khai theo kế hoạch."
+                  />
+                </>
+              }
+            />
+            <Route path="*" element={<Navigate to="/tickets" replace />} />
+          </Routes>
         </main>
       </Layout>
     </Layout>

@@ -7,7 +7,9 @@ import helmet from 'helmet';
 import { AppModule } from './app.module';
 import { HttpErrorFilter } from './common/http.filter';
 export async function buildApp() {
-  const app = await NestFactory.create(AppModule, { logger: ['error', 'warn', 'log'] });
+  const app = await NestFactory.create(AppModule, {
+    logger: process.env.NODE_ENV === 'test' ? ['error'] : ['error', 'warn', 'log'],
+  });
   app.setGlobalPrefix('api');
   app.use(helmet());
   app.use(cookieParser());
