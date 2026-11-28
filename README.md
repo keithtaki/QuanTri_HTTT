@@ -2,11 +2,11 @@
 
 **Tên đề tài:** Phân tích, thiết kế và đề xuất xây dựng hệ thống thông tin quản lý yêu cầu hỗ trợ kỹ thuật và dịch vụ CNTT trong tổ chức.
 
-**Trạng thái: tài liệu nghiên cứu và đề xuất, chưa triển khai phần mềm.** Repository này chỉ chứa tài liệu. Các chức năng, sơ đồ, thư viện và mốc phát triển bên dưới là phương án để xem xét trước khi lập trình, không phải tính năng đã hoạt động.
+**Trạng thái: đang triển khai MVP trên nhánh `HoangGia`.** Tiến độ từng chức năng và kiểm tra nằm trong [kế hoạch triển khai](docs/06-ke-hoach-trien-khai.md). Các tài liệu phân tích ban đầu mô tả thiết kế đích, không thay thế kết quả nghiệm thu phần mềm.
 
 Ngày cập nhật: **28/11/2026**.
 
-> **Dành cho AI và lập trình viên:** trước khi tạo hoặc sửa code, phải đọc và tuân thủ [quy ước cấu trúc dự án và luật viết code](#project-rules) trong README này. Hiện tại chỉ thống nhất thiết kế; bắt đầu lập trình khi có yêu cầu triển khai.
+> **Dành cho AI và lập trình viên:** trước khi tạo hoặc sửa code, phải đọc và tuân thủ [quy ước cấu trúc dự án và luật viết code](#project-rules) trong README này. Triển khai tuần tự từng chức năng và commit riêng trên `HoangGia`.
 
 ## Hệ thống giải quyết vấn đề gì?
 

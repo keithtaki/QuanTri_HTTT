@@ -1,0 +1,39 @@
+{
+  "name": "quantri-itsm",
+  "version": "1.0.0",
+  "private": true,
+  "workspaces": [
+    "apps/*"
+  ],
+  "engines": {
+    "node": ">=22.12.0"
+  },
+  "scripts": {
+    "dev:web": "npm run dev --workspace @itsm/web",
+    "dev:api": "node scripts/run-env.mjs npm run dev --workspace @itsm/api",
+    "build": "npm run build --workspaces",
+    "typecheck": "npm run typecheck --workspaces",
+    "lint": "eslint .",
+    "format": "prettier --write \"{apps,scripts,tests}/**/*.{ts,tsx,mjs,cjs,json,css,html}\" \"*.json\" \"*.mjs\"",
+    "format:check": "prettier --check \"{apps,scripts,tests}/**/*.{ts,tsx,mjs,cjs,json,css,html}\" \"*.json\" \"*.mjs\"",
+    "test": "npm run test --workspaces",
+    "test:api": "node scripts/run-env.mjs --test npm run test:api --workspace @itsm/api",
+    "test:integration": "node scripts/run-env.mjs --test npm run test:integration --workspace @itsm/api",
+    "test:e2e": "node scripts/run-env.mjs playwright test",
+    "db:generate": "npm run db:generate --workspace @itsm/api",
+    "db:migrate": "node scripts/run-env.mjs npm run db:migrate --workspace @itsm/api",
+    "db:seed": "node scripts/run-env.mjs npm run db:seed --workspace @itsm/api",
+    "api:generate": "node scripts/run-env.mjs node scripts/generate-api.cjs",
+    "db:test": "node scripts/run-env.mjs --test npm run db:migrate --workspace @itsm/api"
+  },
+  "devDependencies": {
+    "@eslint/js": "9.39.5",
+    "@playwright/test": "1.65.1",
+    "@types/node": "24.19.4",
+    "eslint": "9.39.5",
+    "openapi-typescript": "7.13.0",
+    "prettier": "3.10.1",
+    "typescript": "5.9.3",
+    "typescript-eslint": "8.74.0"
+  }
+}

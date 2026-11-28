@@ -4,7 +4,7 @@ Nhánh: `HoangGia`. Thực hiện tuần tự trong một phiên làm việc, kh
 
 ## Thứ tự và tiêu chí hoàn thành
 
-1. [ ] Nền tảng và tài khoản: npm workspaces, PostgreSQL/Prisma, NestJS/React, đăng nhập, session có thể thu hồi, CSRF, phân quyền và giao diện ứng dụng.
+1. [x] Nền tảng và tài khoản: npm workspaces, PostgreSQL/Prisma, NestJS/React, đăng nhập, session có thể thu hồi, CSRF, phân quyền và giao diện ứng dụng. Đạt build/typecheck, unit/component test và 4 kiểm thử API xác thực trên PostgreSQL.
 2. [ ] Quản trị danh mục: tài khoản/vai trò, phòng ban, nhóm IT, dịch vụ, nguyên nhân; dữ liệu ngừng hoạt động giữ lịch sử.
 3. [ ] Yêu cầu hỗ trợ: tạo ticket, mã duy nhất, phân loại/ưu tiên, tìm kiếm/lọc/phân trang và giới hạn dữ liệu theo người/nhóm.
 4. [ ] Điều phối và workflow: tiếp nhận, phân công/nhận việc, xử lý, chờ bổ sung, kết quả, hủy; lịch sử và chống ghi đè đồng thời.
