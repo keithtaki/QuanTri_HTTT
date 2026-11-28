@@ -12,13 +12,15 @@ import { Actor } from '../auth/auth.types';
 import { CreateTicketDto, TicketDto, TicketQueryDto } from './dto/tickets.dto';
 import { TicketsRepository, TicketRecord } from './tickets.repository';
 import { ticketScope, canOperateTicket } from './policies/ticket-access.policy';
-import { priorityFor, initialTargets } from './domain/priority';
+import { priorityFor } from './domain/priority';
+import { SlaService } from '../sla/sla.service';
 @Injectable()
 export class TicketsService {
   constructor(
     private readonly repo: TicketsRepository,
     private readonly catalog: CatalogService,
     private readonly org: OrganizationService,
+    private readonly sla: SlaService,
   ) {}
   async create(dto: CreateTicketDto, actor: Actor) {
     const { requestId, ...content } = dto;
@@ -43,7 +45,8 @@ export class TicketsService {
     const service = await this.catalog.service(dto.serviceId);
     if (!service) throw new BadRequestException('Dịch vụ không tồn tại hoặc đã ngừng hoạt động.');
     const priority = priorityFor(dto.impact, dto.urgency);
-    const targets = initialTargets[priority];
+    const createdAt = new Date();
+    const snapshot = await this.sla.snapshot(dto.serviceId, priority, createdAt);
     try {
       const row = await this.repo.create({
         ...content,
@@ -52,9 +55,9 @@ export class TicketsService {
         requesterId: actor.id,
         teamId: service.teamId,
         priority,
-        responseTargetMinutes: targets.response,
-        resolutionTargetMinutes: targets.resolution,
-        activeSince: new Date(),
+        ...snapshot,
+        createdAt,
+        activeSince: createdAt,
         events: {
           create: {
             actorId: actor.id,
@@ -112,7 +115,7 @@ export class TicketsService {
       ];
     }
     const [rows, total] = await this.repo.list(
-      { AND: [scope, filters] },
+      { AND: [scope, filters, this.sla.filter(query.sla)] },
       (query.page - 1) * query.pageSize,
       query.pageSize,
     );
@@ -151,6 +154,7 @@ export class TicketsService {
       resolution: row.resolution,
       rootCauseName: row.rootCause?.name ?? null,
       canOperate,
+      sla: this.sla.view(row),
       events: row.events
         .filter((event) => !event.internal || canOperate)
         .map((e) => ({

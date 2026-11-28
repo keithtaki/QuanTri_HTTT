@@ -43,6 +43,7 @@ export function TicketActions({
   const actions: { value: string; label: string }[] = [];
   if (!['CLOSED', 'CANCELLED', 'RESOLVED'].includes(t.status)) {
     if (t.canOperate) {
+      if (isManager) actions.push({ value: 'APPLY_SLA', label: 'Áp dụng lại SLA' });
       if (t.status === 'NEW') actions.push({ value: 'ACCEPT', label: 'Tiếp nhận' });
       actions.push({ value: 'CLASSIFY', label: 'Phân loại lại' });
       if (

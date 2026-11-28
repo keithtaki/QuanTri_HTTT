@@ -383,6 +383,22 @@ export interface paths {
         patch?: never;
         trace?: never;
     };
+    "/api/sla/policies": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get: operations["SlaController_list"];
+        put?: never;
+        post: operations["SlaController_save"];
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
 }
 export type webhooks = Record<string, never>;
 export interface components {
@@ -473,7 +489,7 @@ export interface components {
         WorkflowDto: {
             version: number;
             /** @enum {string} */
-            action: "ACCEPT" | "CLASSIFY" | "ASSIGN" | "START" | "WAIT" | "RESOLVE" | "CANCEL";
+            action: "ACCEPT" | "APPLY_SLA" | "CLASSIFY" | "ASSIGN" | "START" | "WAIT" | "RESOLVE" | "CANCEL";
             teamId?: string;
             assigneeId?: string;
             serviceId?: string;
@@ -485,6 +501,22 @@ export interface components {
             note?: string;
         };
         Object: Record<string, never>;
+        SlaClockDto: {
+            policy: string;
+            calendar: string;
+            warningPercent: number;
+            responseStatus: string;
+            resolutionStatus: string;
+            responseElapsedMinutes: number;
+            resolutionElapsedMinutes: number;
+            responseRemainingMinutes: number;
+            resolutionRemainingMinutes: number;
+            responseDueAt: string;
+            resolutionDueAt: string | null;
+            responseBreachedAt: string | null;
+            resolutionBreachedAt: string | null;
+            paused: boolean;
+        };
         TicketEventDto: {
             id: string;
             actorName: string;
@@ -493,6 +525,7 @@ export interface components {
             createdAt: string;
         };
         TicketDto: {
+            sla: components["schemas"]["SlaClockDto"];
             id: string;
             code: string;
             title: string;
@@ -563,6 +596,28 @@ export interface components {
             /** @default false */
             internal: boolean;
             body: string;
+        };
+        SlaPolicyDto: {
+            serviceId?: string;
+            /** @enum {string} */
+            priority: "P1" | "P2" | "P3" | "P4";
+            responseMinutes: number;
+            resolutionMinutes: number;
+            warningPercent: number;
+            reason: string;
+            id: string;
+            scopeKey: string;
+            version: number;
+            createdAt: string;
+        };
+        SlaPolicyInputDto: {
+            serviceId?: string;
+            /** @enum {string} */
+            priority: "P1" | "P2" | "P3" | "P4";
+            responseMinutes: number;
+            resolutionMinutes: number;
+            warningPercent: number;
+            reason: string;
         };
     };
     responses: never;
@@ -997,6 +1052,7 @@ export interface operations {
     TicketsController_list: {
         parameters: {
             query?: {
+                sla?: "warning" | "overdue" | "paused";
                 search?: string;
                 status?: "NEW" | "ACCEPTED" | "ASSIGNED" | "IN_PROGRESS" | "WAITING_USER" | "RESOLVED" | "CLOSED" | "CANCELLED";
                 priority?: "P1" | "P2" | "P3" | "P4";
@@ -1153,6 +1209,46 @@ export interface operations {
         requestBody?: never;
         responses: {
             200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content?: never;
+            };
+        };
+    };
+    SlaController_list: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["SlaPolicyDto"][];
+                };
+            };
+        };
+    };
+    SlaController_save: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        requestBody: {
+            content: {
+                "application/json": components["schemas"]["SlaPolicyInputDto"];
+            };
+        };
+        responses: {
+            201: {
                 headers: {
                     [name: string]: unknown;
                 };

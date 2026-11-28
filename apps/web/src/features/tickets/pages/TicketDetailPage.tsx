@@ -1,3 +1,4 @@
+import { TicketSla } from '../components/TicketSla';
 import { TicketConversation } from '../components/TicketConversation';
 import { TicketActions } from '../components/TicketActions';
 import { Descriptions, Timeline, Typography } from 'antd';
@@ -65,6 +66,7 @@ export function TicketDetailPage({ actorId, isManager }: { actorId: string; isMa
               </section>
             </div>
             <aside className="stack">
+              <TicketSla ticket={t} />
               <TicketActions ticket={t} actorId={actorId} isManager={isManager} />
               <section className="surface">
                 <Typography.Title level={4}>Thông tin yêu cầu</Typography.Title>

@@ -1,6 +1,8 @@
 import { Injectable, ConflictException, NotFoundException } from '@nestjs/common';
 import { PrismaService } from '@/database/prisma.service';
 import { Prisma } from '@prisma/client';
+import { SlaService } from '../sla/sla.service';
+import { Actor } from '../auth/auth.types';
 export const ticketInclude = {
   requester: { select: { name: true } },
   assignee: { select: { name: true } },
@@ -12,7 +14,10 @@ export const ticketInclude = {
 export type TicketRecord = Prisma.TicketGetPayload<{ include: typeof ticketInclude }>;
 @Injectable()
 export class TicketsRepository {
-  constructor(private readonly db: PrismaService) {}
+  constructor(
+    private readonly db: PrismaService,
+    private readonly sla: SlaService,
+  ) {}
   async conversation(ticketId: string, internal: boolean) {
     const where = { ticketId, ...(internal ? {} : { internal: false }) };
     const [comments, attachments] = await this.db.$transaction([
@@ -30,6 +35,7 @@ export class TicketsRepository {
     id: string,
     scope: Prisma.TicketWhereInput,
     version: number,
+    actor: Actor,
     build: (
       row: TicketRecord,
       tx: Prisma.TransactionClient,
@@ -44,13 +50,38 @@ export class TicketsRepository {
       if (row.version !== version)
         throw new ConflictException('Yêu cầu vừa thay đổi. Vui lòng tải lại trước khi thao tác.');
       const data = await build(row, tx);
+      const now = new Date();
+      const status = typeof data.status === 'string' ? data.status : row.status;
+      const timing = this.sla.transition(row, status, now, data.firstResponseAt instanceof Date);
+      const update = { ...data, ...timing.data };
+      if (data.slaSnapshot) {
+        const target = Number(data.resolutionTargetMinutes),
+          warning = Number(data.slaWarningPercent);
+        const elapsed = Number(timing.data.resolutionElapsedMs);
+        update.resolutionDueAt = timing.data.activeSince
+          ? new Date(now.getTime() + target * 60000 - elapsed)
+          : null;
+        update.resolutionWarnAt = timing.data.activeSince
+          ? new Date(now.getTime() + (target * 60000 * warning) / 100 - elapsed)
+          : null;
+      }
       const changed = await tx.ticket.updateMany({
         where: { id, version },
         data: { version: { increment: 1 } },
       });
       if (changed.count !== 1)
         throw new ConflictException('Có người vừa cập nhật yêu cầu. Vui lòng tải lại.');
-      return tx.ticket.update({ where: { id }, data, include: ticketInclude });
+      if (timing.events.length)
+        await tx.ticketEvent.createMany({
+          data: timing.events.map((detail) => ({
+            ticketId: id,
+            actorId: actor.id,
+            actorName: actor.name,
+            action: 'SLA',
+            detail,
+          })),
+        });
+      return tx.ticket.update({ where: { id }, data: update, include: ticketInclude });
     });
   }
   find(id: string, scope: Prisma.TicketWhereInput) {

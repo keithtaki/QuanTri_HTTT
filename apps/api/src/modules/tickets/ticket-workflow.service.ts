@@ -9,6 +9,7 @@ import { TicketsService } from './tickets.service';
 import { WorkflowDto } from './dto/workflow.dto';
 import { ticketScope, canOperateTicket } from './policies/ticket-access.policy';
 import { priorityFor } from './domain/priority';
+import { SlaService } from '../sla/sla.service';
 @Injectable()
 export class TicketWorkflowService {
   constructor(
@@ -17,6 +18,7 @@ export class TicketWorkflowService {
     private readonly org: OrganizationService,
     private readonly users: UsersService,
     private readonly catalog: CatalogService,
+    private readonly sla: SlaService,
   ) {}
   async options(id: string, teamId: string | undefined, actor: Actor) {
     const ticket = await this.tickets.get(id, actor);
@@ -38,6 +40,7 @@ export class TicketWorkflowService {
       id,
       ticketScope(actor, teams),
       dto.version,
+      actor,
       async (ticket) => {
         const operate = canOperateTicket(actor, teams, ticket),
           manager = actor.roles.includes('MANAGER') && operate;
@@ -57,6 +60,14 @@ export class TicketWorkflowService {
             throw new BadRequestException('Nhập lý do, câu hỏi hoặc kết quả ít nhất 10 ký tự.');
         };
         switch (dto.action) {
+          case 'APPLY_SLA':
+            if (!manager) throw new ForbiddenException('Chỉ quản lý IT được áp dụng lại SLA.');
+            requireNote();
+            Object.assign(
+              data,
+              await this.sla.snapshot(ticket.serviceId, ticket.priority, ticket.createdAt),
+            );
+            break;
           case 'ACCEPT':
             requireState('NEW');
             data.status = 'ACCEPTED';
@@ -134,6 +145,12 @@ export class TicketWorkflowService {
             data.status = 'CANCELLED';
             break;
         }
+        if (
+          ['WAIT', 'RESOLVE'].includes(dto.action) &&
+          actor.id !== ticket.requesterId &&
+          !ticket.firstResponseAt
+        )
+          data.firstResponseAt = new Date();
         data.events = {
           create: {
             actorId: actor.id,

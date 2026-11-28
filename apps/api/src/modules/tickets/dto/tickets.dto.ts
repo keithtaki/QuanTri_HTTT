@@ -14,6 +14,7 @@ import {
 } from 'class-validator';
 import { Type, Transform } from 'class-transformer';
 import { Priority, TicketStatus, TicketType } from '@prisma/client';
+import { SlaClockDto } from '../../sla/dto/sla.dto';
 export class CreateTicketDto {
   @ApiProperty() @IsUUID() requestId!: string;
   @ApiProperty()
@@ -32,6 +33,10 @@ export class CreateTicketDto {
   @ApiProperty({ minimum: 1, maximum: 3 }) @IsInt() @Min(1) @Max(3) urgency!: number;
 }
 export class TicketQueryDto {
+  @ApiPropertyOptional({ enum: ['warning', 'overdue', 'paused'] })
+  @IsOptional()
+  @IsIn(['warning', 'overdue', 'paused'])
+  sla?: string;
   @ApiPropertyOptional() @IsOptional() @IsString() @MaxLength(100) search?: string;
   @ApiPropertyOptional({ enum: TicketStatus })
   @IsOptional()
@@ -58,6 +63,7 @@ export class TicketEventDto {
   @ApiProperty() createdAt!: string;
 }
 export class TicketDto {
+  @ApiProperty({ type: SlaClockDto }) sla!: SlaClockDto;
   @ApiProperty() id!: string;
   @ApiProperty() code!: string;
   @ApiProperty() title!: string;

@@ -3,8 +3,10 @@ import { IsInt, Min, IsIn, IsOptional, IsString, MaxLength, IsEnum, Max } from '
 import { TicketType } from '@prisma/client';
 export class WorkflowDto {
   @ApiProperty() @IsInt() @Min(0) version!: number;
-  @ApiProperty({ enum: ['ACCEPT', 'CLASSIFY', 'ASSIGN', 'START', 'WAIT', 'RESOLVE', 'CANCEL'] })
-  @IsIn(['ACCEPT', 'CLASSIFY', 'ASSIGN', 'START', 'WAIT', 'RESOLVE', 'CANCEL'])
+  @ApiProperty({
+    enum: ['ACCEPT', 'APPLY_SLA', 'CLASSIFY', 'ASSIGN', 'START', 'WAIT', 'RESOLVE', 'CANCEL'],
+  })
+  @IsIn(['ACCEPT', 'APPLY_SLA', 'CLASSIFY', 'ASSIGN', 'START', 'WAIT', 'RESOLVE', 'CANCEL'])
   action!: string;
   @ApiPropertyOptional() @IsOptional() @IsString() @MaxLength(100) teamId?: string;
   @ApiPropertyOptional() @IsOptional() @IsString() @MaxLength(100) assigneeId?: string;

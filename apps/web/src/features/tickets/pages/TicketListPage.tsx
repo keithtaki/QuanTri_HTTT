@@ -91,6 +91,18 @@ export function TicketListPage() {
             ]}
             onChange={(v) => change('assignment', v)}
           />
+          <Select
+            aria-label="SLA"
+            placeholder="Mọi trạng thái SLA"
+            allowClear
+            style={{ width: 190 }}
+            options={[
+              { value: 'overdue', label: 'SLA đã vi phạm' },
+              { value: 'warning', label: 'SLA sắp quá hạn' },
+              { value: 'paused', label: 'SLA xử lý tạm dừng' },
+            ]}
+            onChange={(v) => change('sla', v)}
+          />
           <DatePicker.RangePicker
             aria-label="Khoảng ngày tạo"
             onChange={(v) =>

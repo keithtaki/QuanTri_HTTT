@@ -46,9 +46,15 @@ export class TicketConversationService {
   }
   async comment(id: string, dto: CommentInputDto, actor: Actor) {
     const teams = await this.org.teamIds(actor.id);
-    await this.repo.mutate(id, ticketScope(actor, teams), dto.version, async (row) => {
+    await this.repo.mutate(id, ticketScope(actor, teams), dto.version, actor, async (row) => {
       this.writable(row.status, dto.internal, canOperateTicket(actor, teams, row));
       return {
+        ...(!dto.internal &&
+        actor.id !== row.requesterId &&
+        canOperateTicket(actor, teams, row) &&
+        !row.firstResponseAt
+          ? { firstResponseAt: new Date() }
+          : {}),
         comments: {
           create: {
             actorId: actor.id,
@@ -114,7 +120,7 @@ export class TicketConversationService {
     await writeFile(path, b, { flag: 'wx' });
     const teams = await this.org.teamIds(actor.id);
     try {
-      await this.repo.mutate(id, ticketScope(actor, teams), dto.version, async (row, tx) => {
+      await this.repo.mutate(id, ticketScope(actor, teams), dto.version, actor, async (row, tx) => {
         this.writable(row.status, dto.internal, canOperateTicket(actor, teams, row));
         if ((await tx.attachment.count({ where: { ticketId: id } })) >= 10)
           throw new BadRequestException('Mỗi yêu cầu tối đa 10 tệp.');
