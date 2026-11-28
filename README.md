@@ -2,7 +2,7 @@
 
 **Tên đề tài:** Phân tích, thiết kế và đề xuất xây dựng hệ thống thông tin quản lý yêu cầu hỗ trợ kỹ thuật và dịch vụ CNTT trong tổ chức.
 
-**Trạng thái: đang triển khai MVP trên nhánh `HoangGia`.** Tiến độ từng chức năng và kiểm tra nằm trong [kế hoạch triển khai](docs/06-ke-hoach-trien-khai.md). Các tài liệu phân tích ban đầu mô tả thiết kế đích, không thay thế kết quả nghiệm thu phần mềm.
+**Trạng thái: đã triển khai các chức năng MVP trên nhánh `HoangGia`.** Chạy local/demo theo [hướng dẫn từng bước](docs/07-huong-dan-chay-du-an.md); xem [kết quả nghiệm thu và giới hạn](docs/08-van-hanh-va-nghiem-thu.md) và [kế hoạch triển khai](docs/06-ke-hoach-trien-khai.md). Chưa triển khai production hoặc pilot với người dùng thật.
 
 Ngày cập nhật: **28/11/2026**.
 
@@ -30,7 +30,7 @@ flowchart LR
 
 Cần phân biệt **sự cố** — dịch vụ đang sử dụng bị gián đoạn — với **yêu cầu dịch vụ** — người dùng cần được cung cấp một dịch vụ như tài khoản, phần mềm hoặc thiết bị. Hai loại có thể dùng cùng nền tảng ticket nhưng cần nhãn, quy trình và báo cáo riêng. [Tham khảo khái niệm của Atlassian](https://www.atlassian.com/itsm/service-request-management).
 
-## Những chức năng dự kiến
+## Chức năng MVP đã triển khai
 
 1. **Tài khoản và phân quyền:** người dùng, kỹ thuật viên, quản lý IT, quản trị hệ thống; giới hạn dữ liệu theo vai trò và phạm vi phụ trách.
 2. **Gửi và quản lý yêu cầu:** tiêu đề, nội dung, dịch vụ, ảnh hưởng, khẩn cấp, tệp minh chứng; tìm kiếm và theo dõi trạng thái.
@@ -91,7 +91,7 @@ Mũi tên nét đứt là phần mở rộng. Khi chỉ cần hiển thị SLA t
 
 ### 1. Phạm vi áp dụng
 
-Các quy tắc dưới đây áp dụng cho toàn bộ code do AI hoặc lập trình viên tạo mới, sửa đổi và review trong repository này. Đây là cấu trúc đích cho giai đoạn triển khai, **chưa phải các thư mục hoặc lệnh đã tồn tại**. Chỉ tạo thư mục khi có file phục vụ chức năng tương ứng.
+Các quy tắc dưới đây áp dụng cho toàn bộ code do AI hoặc lập trình viên tạo mới, sửa đổi và review trong repository này. Code hiện tại tuân theo monorepo bên dưới; các thư mục mở rộng chỉ được tạo khi có file phục vụ chức năng tương ứng. `DESIGN.md` ghi quy ước giao diện đang dùng.
 
 - Dùng **monorepo với npm workspaces**: FE ở `apps/web`, BE ở `apps/api`; backend giữ kiến trúc modular monolith. Cách tổ chức này giúp quản lý FE/BE và thay đổi hợp đồng API trong cùng repository. [Cơ chế npm workspaces](https://docs.npmjs.com/cli/using-npm/workspaces/).
 - Giữ stack đã chọn: React + TypeScript + Vite + Ant Design; NestJS + TypeScript trên Node.js; Prisma + PostgreSQL. Đổi stack hoặc thêm dịch vụ hạ tầng phải xuất phát từ yêu cầu đã thống nhất.
@@ -141,7 +141,7 @@ QuanTri_HTTT/
 │   └── nginx/                       # Reverse proxy và phân phối FE
 ├── docs/                            # Phân tích, thiết kế, hướng dẫn vận hành
 ├── scripts/                         # Công cụ phát triển, sinh hợp đồng API
-├── .github/workflows/               # CI khi bắt đầu triển khai
+├── .github/workflows/               # CI cho push và pull request
 ├── .env.example                     # Tên biến và giá trị mẫu không chứa bí mật
 ├── .gitignore
 ├── package.json                     # Workspaces và các lệnh điều phối
@@ -219,7 +219,7 @@ apps/api/src/modules/tickets/
 - Class, interface và type dùng `PascalCase`; biến/hàm dùng `camelCase`; hằng số cấu hình bất biến dùng `UPPER_SNAKE_CASE`. Nội dung giao diện và thông báo cho người dùng dùng tiếng Việt.
 - TypeScript bật `strict`; xử lý dữ liệu chưa biết bằng `unknown` và validation. Không dùng `any`, `@ts-ignore` hoặc tắt lint để che lỗi; ngoại lệ kỹ thuật phải cục bộ và có lý do.
 - Mỗi app dùng alias `@/` trỏ tới `src/` của chính app, cấu hình đồng bộ cho TypeScript, build và test runner. FE và BE giao tiếp qua API; không import mã nguồn xuyên `apps/web` và `apps/api`.
-- Dùng ESLint và Prettier chung; bổ sung kiểm tra ranh giới import trong ESLint khi triển khai. Comment giải thích lý do hoặc rule nghiệp vụ khó thấy, không lặp lại dòng code.
+- Dùng ESLint và Prettier chung; `scripts/eslint-boundaries.mjs` kiểm tra alias/import tương đối, ranh giới app, feature/shared và repository giữa các module. Comment giải thích lý do hoặc rule nghiệp vụ khó thấy, không lặp lại dòng code.
 
 ### 6. Hợp đồng API, dữ liệu và cấu hình
 
@@ -236,7 +236,16 @@ apps/api/src/modules/tickets/
 - Khi tạo workspace, khai báo các script gốc thống nhất: `dev:web`, `dev:api`, `lint`, `format:check`, `typecheck`, `test`, `test:integration`, `test:api`, `test:e2e`, `build`, `api:generate`. Script gốc điều phối workspace tương ứng; `test` chạy unit/component test, các suite cần DB hoặc trình duyệt tách riêng.
 - Node.js/npm và dependency phải được khóa phiên bản tương thích; CI cài bằng `npm ci` sau khi đã có lockfile. Các script bắt buộc phải thất bại khi kiểm tra lỗi; không dùng lệnh giả hoặc bỏ qua lỗi để tạo kết quả đạt.
 
-**Ở giai đoạn tài liệu hiện tại, chưa có các script trên để chạy.** Khi bắt đầu code, cập nhật README với lệnh chạy thật, biến môi trường và cách chuẩn bị DB test; chỉ báo kiểm tra đạt khi đã thực thi thành công.
+Các script trên đã có. Chuẩn bị Node.js 24.x, PostgreSQL 18 và `.env`, rồi chạy từ gốc:
+
+```powershell
+npm ci
+npm run db:generate
+npm run db:migrate
+npm run db:seed
+```
+
+Sau đó chạy `npm run dev:api` và `npm run dev:web` ở hai terminal; mở `http://localhost:5173`. `SEED_PASSWORD` do bạn đặt, không có mật khẩu mặc định. Hướng dẫn [Docker, cấu hình DB, tài khoản và kiểm thử từng bước](docs/07-huong-dan-chay-du-an.md) giải thích đầy đủ các điều kiện trước khi chạy.
 
 ### 8. Checklist bắt buộc cho AI trước khi bàn giao code
 
@@ -255,8 +264,11 @@ apps/api/src/modules/tickets/
 3. [Kiến trúc, dữ liệu khái niệm, bảo mật và chỉ số báo cáo](docs/03-kien-truc-va-du-lieu.md).
 4. [Lộ trình dự kiến và tiêu chí nghiệm thu](docs/04-lo-trinh-va-nghiem-thu.md).
 5. [Nguồn tham khảo](docs/05-nguon-tham-khao.md).
+6. [Kế hoạch và tiến độ triển khai](docs/06-ke-hoach-trien-khai.md).
+7. [Hướng dẫn chạy dự án từng bước](docs/07-huong-dan-chay-du-an.md).
+8. [Vận hành, backup/restore và bằng chứng nghiệm thu](docs/08-van-hanh-va-nghiem-thu.md).
 
-## Những thông tin cần làm rõ trước khi xây dựng
+## Những thông tin cần làm rõ trước vận hành thật
 
 - Quy mô người dùng, số người IT và số yêu cầu/ngày.
 - Năng lực công nghệ hiện có của đội phát triển và vận hành.
@@ -265,4 +277,4 @@ apps/api/src/modules/tickets/
 - Cần tích hợp tài khoản tổ chức, email, tài sản, phần mềm nội bộ nào.
 - Hạ tầng đích, chính sách dữ liệu, thời hạn lưu trữ và yêu cầu sao lưu.
 
-Các thông tin này có thể thay đổi thiết kế chi tiết. Chưa lập trình, triển khai hạ tầng hoặc cam kết mức dịch vụ dựa trên tài liệu này.
+MVP dùng các giả định được ghi trong kế hoạch triển khai: SLA 24/7, phạm vi theo người gửi/nhóm, storage local và một API instance. Các thông tin trên cần được xác nhận trước khi triển khai cho tổ chức; chưa có cam kết mức dịch vụ production.

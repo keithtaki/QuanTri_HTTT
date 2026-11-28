@@ -149,7 +149,7 @@ Metadata ở PostgreSQL; nội dung tệp ở storage riêng. Demo một máy c�
 | Đầu vào web | Nginx | Phân phối FE tĩnh, chuyển `/api` tới backend, cấu hình HTTPS theo hạ tầng. [Nguồn](https://nginx.org/en/docs/beginners_guide.html) |
 | CI | GitHub Actions | Chạy kiểm tra kiểu, test và build trước khi tích hợp; deploy sẽ là bước riêng khi có môi trường đích. [Nguồn](https://docs.github.com/en/actions/about-github-actions/understanding-github-actions) |
 
-Các công cụ kiểm thử trong bảng là kế hoạch cho giai đoạn lập trình. Repository tài liệu hiện tại không chứa chương trình, pipeline hoặc kết quả kiểm thử phần mềm.
+Các công cụ kiểm thử trong bảng đã được dùng cho MVP trên `HoangGia`. Phiên bản khóa trong `package.json` và `package-lock.json`; pipeline ở `.github/workflows/ci.yml`. Xem [bằng chứng nghiệm thu](08-van-hanh-va-nghiem-thu.md) và [hướng dẫn chạy](07-huong-dan-chay-du-an.md), không suy ra kết quả kiểm thử chỉ từ lựa chọn công nghệ.
 
 ## Quản lý phiên bản và chi phí
 

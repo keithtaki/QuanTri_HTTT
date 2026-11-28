@@ -1,6 +1,6 @@
 # Kiến trúc, dữ liệu và nguyên tắc kỹ thuật
 
-Đây là thiết kế khái niệm để thống nhất trước khi lập trình. Tên module, thực thể và luồng xử lý là đề xuất, chưa phải cấu trúc mã nguồn hoặc cơ sở dữ liệu đã tạo.
+Tài liệu này giữ mô hình thiết kế khái niệm ban đầu. MVP đã có trên `HoangGia`; cấu trúc thực tế nằm trong `apps/api/src/modules`, schema/migration trong `apps/api/prisma` và hợp đồng ở `docs/api/openapi.json`. Xem [nghiệm thu](08-van-hanh-va-nghiem-thu.md) để phân biệt phần đã triển khai và phần mở rộng.
 
 ## Kiến trúc tổng thể
 

@@ -1,6 +1,6 @@
 # Lộ trình dự kiến và tiêu chí nghiệm thu
 
-**Giai đoạn hiện tại: phân tích và lựa chọn công nghệ.** Không có lịch lập trình, chi phí hoặc ngày triển khai được cam kết. Các bước dưới đây là phương án làm việc sau khi yêu cầu được thống nhất.
+**MVP đã được triển khai trên nhánh `HoangGia` theo yêu cầu tiếp theo của người dùng.** Lộ trình bên dưới giữ vai trò khung phân tích ban đầu; tiến độ thực tế ở [tài liệu 06](06-ke-hoach-trien-khai.md), bằng chứng kiểm tra ở [tài liệu 08](08-van-hanh-va-nghiem-thu.md). Chưa có cam kết go-live, chi phí hoặc tải production.
 
 ## Chia phạm vi
 
@@ -40,7 +40,7 @@ Không ấn định số tuần khi chưa biết nhân sự và thời lượng 
 
 ## Kịch bản nghiệm thu chức năng dự kiến
 
-Các kịch bản này **chưa được thực thi cho một phần mềm trong repository**; chúng là yêu cầu để kiểm tra khi triển khai.
+Các tiêu chí bên dưới được dùng khi triển khai MVP. [Tài liệu nghiệm thu](08-van-hanh-va-nghiem-thu.md#kiểm-tra-và-bằng-chứng) ánh xạ AC-01–18 đến suite/script đã thực hiện và nêu các giới hạn; tiêu chí ở đây không tự chứng minh phần mềm đã đạt.
 
 | Mã | Kịch bản | Điều kiện đạt |
 |---|---|---|
@@ -84,4 +84,4 @@ Các kịch bản này **chưa được thực thi cho một phần mềm trong 
 7. Hệ thống sẽ đặt trên máy chủ nội bộ hay cloud? Có DB/SSO/storage sẵn không?
 8. Mục tiêu khôi phục dữ liệu, thời gian gián đoạn chấp nhận được và đơn vị chịu trách nhiệm vận hành?
 
-Giai đoạn hiện tại có thể dùng bộ tài liệu để trình bày đề tài và thống nhất hướng đi. Chỉ bắt đầu lập trình sau khi người dùng yêu cầu bước triển khai tiếp theo.
+MVP chốt giả định: 24/7, người gửi xem ticket của mình, IT/manager theo nhóm; CSAT sửa được với lịch sử revision và vô hiệu hóa đánh giá chu kỳ cũ khi mở lại; PNG/JPG/PDF/TXT tối đa 5 MB/tệp và 10 tệp/ticket. Các câu hỏi về tải, retention, hạ tầng, tích hợp và mục tiêu khôi phục vẫn cần tổ chức xác nhận trước vận hành thật.

@@ -12,7 +12,7 @@ Nhánh: `HoangGia`. Thực hiện tuần tự trong một phiên làm việc, kh
 6. [x] SLA: snapshot chính sách, phản hồi đầu tiên, tạm dừng/tiếp tục, vi phạm không bị xóa, bộ lọc cảnh báo và cấu hình chính sách.
 7. [x] Xác nhận và đánh giá: đóng/mở lại, CSAT, giữ lịch sử đánh giá qua các lần mở lại.
 8. [x] Báo cáo: khối lượng, backlog, SLA, thời gian xử lý, nguyên nhân, mức hài lòng, tải nhân viên và CSV theo quyền.
-9. [ ] Hoàn thiện và vận hành: OpenAPI/kiểu FE, kiểm thử API trên PostgreSQL, E2E đa vai trò, responsive, Docker/CI, backup/restore và hướng dẫn chạy.
+9. [x] Hoàn thiện và vận hành MVP: OpenAPI/kiểu FE, kiểm thử API/transaction trên PostgreSQL, E2E đa vai trò, responsive, Docker, cấu hình CI, backup/restore và hướng dẫn chạy. CI thực tế xem run theo SHA; hoàn thành MVP không đồng nghĩa go-live production.
 
 ## Giả định triển khai
 
@@ -32,3 +32,6 @@ Các mục chỉ được đánh dấu hoàn tất sau khi có code và kiểm t
 - SLA: 23 API tests tổng cộng đạt. Kiểm tra snapshot/version, phản hồi đầu tiên, tạm dừng/tiếp tục, lọc vi phạm và áp dụng lại không xóa dấu vi phạm. Chính sách 24/7; chưa gửi cảnh báo nền.
 - Xác nhận/CSAT: 26 API tests tổng cộng đạt; chỉ người gửi đóng/mở lại/đánh giá, lưu revision và chu kỳ đánh giá, giữ ngân sách/vi phạm khi mở lại. Build/typecheck/lint đạt.
 - Báo cáo: 29 API tests tổng cộng đạt. Kiểm tra backlog trước kỳ, cohort hoàn tất, mẫu số CSAT, quyền nhóm và CSV chống formula injection. Tổng hợp giới hạn 10.000 bản ghi mỗi tập; báo lỗi yêu cầu thu hẹp khi vượt, không cắt ngầm.
+- Nghiệm thu cuối: 10 unit cases, 1 component test, 2 integration tests và 30 API tests/8 suites đạt. E2E Chromium đa vai trò đạt, có kiểm tra mobile/menu/overflow. Cài sạch, lint/format/typecheck/build, Prisma generate/migrate, sinh OpenAPI ổn định và npm audit (0 lỗ hổng được báo) đạt.
+- Docker đã build và khởi động thật: DB/API healthy, migration exit 0, tạo admin, login/logout, trang quản trị và SPA reload qua Nginx đạt. Đã kiểm tra lệnh xuất dump và sao chép uploads của Docker.
+- Backup/restore PostgreSQL test đạt đối chiếu số bản ghi, metadata, kích thước và SHA-256 tệp. Tài liệu [07 — chạy từng bước](07-huong-dan-chay-du-an.md) và [08 — vận hành/nghiệm thu](08-van-hanh-va-nghiem-thu.md) ghi lệnh, bằng chứng AC-01–18 và giới hạn. Dev API/Vite được khởi động và kiểm tra health qua cả hai cổng.
