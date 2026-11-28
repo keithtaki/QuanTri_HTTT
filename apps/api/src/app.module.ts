@@ -4,5 +4,15 @@ import { AuthModule } from './modules/auth/auth.module';
 import { UsersModule } from './modules/users/users.module';
 import { OrganizationModule } from './modules/organization/organization.module';
 import { CatalogModule } from './modules/service-catalog/catalog.module';
-@Module({ imports: [DatabaseModule, AuthModule, UsersModule, OrganizationModule, CatalogModule] })
+import { TicketsModule } from './modules/tickets/tickets.module';
+@Module({
+  imports: [
+    DatabaseModule,
+    AuthModule,
+    UsersModule,
+    OrganizationModule,
+    CatalogModule,
+    TicketsModule,
+  ],
+})
 export class AppModule {}

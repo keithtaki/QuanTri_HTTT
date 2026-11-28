@@ -255,6 +255,38 @@ export interface paths {
         patch: operations["CatalogController_updateCause"];
         trace?: never;
     };
+    "/api/tickets": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get: operations["TicketsController_list"];
+        put?: never;
+        post: operations["TicketsController_create"];
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/api/tickets/{id}": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get: operations["TicketsController_get"];
+        put?: never;
+        post?: never;
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
 }
 export type webhooks = Record<string, never>;
 export interface components {
@@ -333,6 +365,61 @@ export interface components {
             active?: boolean;
             description?: string;
             teamId: string;
+        };
+        Object: Record<string, never>;
+        TicketEventDto: {
+            id: string;
+            actorName: string;
+            action: string;
+            detail: string;
+            createdAt: string;
+        };
+        TicketDto: {
+            id: string;
+            code: string;
+            title: string;
+            description: string;
+            /** @enum {string} */
+            type: "INCIDENT" | "SERVICE_REQUEST";
+            /** @enum {string} */
+            status: "NEW" | "ACCEPTED" | "ASSIGNED" | "IN_PROGRESS" | "WAITING_USER" | "RESOLVED" | "CLOSED" | "CANCELLED";
+            /** @enum {string} */
+            priority: "P1" | "P2" | "P3" | "P4";
+            impact: number;
+            urgency: number;
+            serviceId: string;
+            serviceName: string;
+            teamId: string;
+            teamName: string;
+            requesterId: string;
+            requesterName: string;
+            assigneeId: string | null;
+            assigneeName: string | null;
+            version: number;
+            createdAt: string;
+            updatedAt: string;
+            responseTargetMinutes: number;
+            resolutionTargetMinutes: number;
+            resolution: string | null;
+            rootCauseName: string | null;
+            canOperate: boolean;
+            events: components["schemas"]["TicketEventDto"][];
+        };
+        TicketListDto: {
+            items: components["schemas"]["TicketDto"][];
+            total: number;
+            page: number;
+            pageSize: number;
+        };
+        CreateTicketDto: {
+            requestId: string;
+            title: string;
+            description: string;
+            serviceId: string;
+            /** @enum {string} */
+            type: "INCIDENT" | "SERVICE_REQUEST";
+            impact: number;
+            urgency: number;
         };
     };
     responses: never;
@@ -716,6 +803,80 @@ export interface operations {
                 };
                 content: {
                     "application/json": components["schemas"]["NamedDto"];
+                };
+            };
+        };
+    };
+    TicketsController_list: {
+        parameters: {
+            query?: {
+                search?: string;
+                status?: "NEW" | "ACCEPTED" | "ASSIGNED" | "IN_PROGRESS" | "WAITING_USER" | "RESOLVED" | "CLOSED" | "CANCELLED";
+                priority?: "P1" | "P2" | "P3" | "P4";
+                type?: "INCIDENT" | "SERVICE_REQUEST";
+                serviceId?: string;
+                assignment?: "all" | "me" | "unassigned";
+                from?: string;
+                to?: string;
+                page?: components["schemas"]["Object"];
+                pageSize?: components["schemas"]["Object"];
+            };
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["TicketListDto"];
+                };
+            };
+        };
+    };
+    TicketsController_create: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        requestBody: {
+            content: {
+                "application/json": components["schemas"]["CreateTicketDto"];
+            };
+        };
+        responses: {
+            201: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["TicketDto"];
+                };
+            };
+        };
+    };
+    TicketsController_get: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path: {
+                id: string;
+            };
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["TicketDto"];
                 };
             };
         };

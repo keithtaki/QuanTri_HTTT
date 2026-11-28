@@ -1,5 +1,5 @@
 import { useEffect, useState } from 'react';
-import { Button, Layout, Menu, Result, Spin, Typography } from 'antd';
+import { Button, Layout, Menu, Result, Spin } from 'antd';
 import {
   CustomerServiceOutlined,
   LogoutOutlined,
@@ -7,6 +7,7 @@ import {
   SettingOutlined,
 } from '@ant-design/icons';
 import { Navigate, Route, Routes, useLocation, useNavigate } from 'react-router-dom';
+import { TicketListPage, CreateTicketPage, TicketDetailPage } from '@/features/tickets';
 import { AdminPage } from '@/features/admin';
 import { useQueryClient } from '@tanstack/react-query';
 import { authApi, LoginPage, type Session } from '@/features/auth';
@@ -81,19 +82,9 @@ export function App() {
                 )
               }
             />
-            <Route
-              path="/tickets"
-              element={
-                <>
-                  <Typography.Title level={2}>Yêu cầu hỗ trợ</Typography.Title>
-                  <Result
-                    status="info"
-                    title="Tài khoản đã sẵn sàng"
-                    subTitle="Phân hệ ticket đang được triển khai theo kế hoạch."
-                  />
-                </>
-              }
-            />
+            <Route path="/tickets" element={<TicketListPage />} />
+            <Route path="/tickets/new" element={<CreateTicketPage />} />
+            <Route path="/tickets/:id" element={<TicketDetailPage />} />
             <Route path="*" element={<Navigate to="/tickets" replace />} />
           </Routes>
         </main>

@@ -23,6 +23,8 @@ model User {
   departmentId String?
   department Department? @relation(fields:[departmentId],references:[id])
   teams TeamMember[]
+  requestedTickets Ticket[] @relation("Requester")
+  assignedTickets Ticket[] @relation("Assignee")
 }
 model Session {
   id String @id @default(cuid())
@@ -46,6 +48,7 @@ model Team {
  active Boolean @default(true)
  members TeamMember[]
  services Service[]
+ tickets Ticket[]
 }
 model TeamMember {
  userId String
@@ -61,11 +64,13 @@ model Service {
  active Boolean @default(true)
  teamId String
  team Team @relation(fields:[teamId],references:[id])
+ tickets Ticket[]
 }
 model RootCause {
  id String @id @default(cuid())
  name String @unique
  active Boolean @default(true)
+ tickets Ticket[]
 }
 model AuditLog {
  id String @id @default(cuid())
@@ -76,4 +81,79 @@ model AuditLog {
  detail Json
  createdAt DateTime @default(now())
  @@index([entity,entityId])
+}
+enum TicketType {
+ INCIDENT
+ SERVICE_REQUEST
+}
+enum TicketStatus {
+ NEW
+ ACCEPTED
+ ASSIGNED
+ IN_PROGRESS
+ WAITING_USER
+ RESOLVED
+ CLOSED
+ CANCELLED
+}
+enum Priority {
+ P1
+ P2
+ P3
+ P4
+}
+model Ticket {
+ id String @id @default(cuid())
+ number Int @unique @default(autoincrement())
+ requestId String
+ fingerprint String
+ title String
+ description String
+ type TicketType
+ status TicketStatus @default(NEW)
+ impact Int
+ urgency Int
+ priority Priority
+ requesterId String
+ requester User @relation("Requester",fields:[requesterId],references:[id])
+ assigneeId String?
+ assignee User? @relation("Assignee",fields:[assigneeId],references:[id])
+ teamId String
+ team Team @relation(fields:[teamId],references:[id])
+ serviceId String
+ service Service @relation(fields:[serviceId],references:[id])
+ rootCauseId String?
+ rootCause RootCause? @relation(fields:[rootCauseId],references:[id])
+ resolution String?
+ version Int @default(0)
+ createdAt DateTime @default(now())
+ updatedAt DateTime @updatedAt
+ responseTargetMinutes Int
+ resolutionTargetMinutes Int
+ firstResponseAt DateTime?
+ activeSince DateTime?
+ resolutionElapsedMs Float @default(0)
+ responseBreachedAt DateTime?
+ resolutionBreachedAt DateTime?
+ resolvedAt DateTime?
+ closedAt DateTime?
+ reopenCount Int @default(0)
+ events TicketEvent[]
+ @@unique([requesterId,requestId])
+ @@index([requesterId,createdAt])
+ @@index([teamId,status])
+ @@index([assigneeId,status])
+ @@index([createdAt])
+}
+model TicketEvent {
+ id String @id @default(cuid())
+ ticketId String
+ ticket Ticket @relation(fields:[ticketId],references:[id],onDelete:Cascade)
+ actorId String
+ actorName String
+ action String
+ detail String
+ internal Boolean @default(false)
+ createdAt DateTime @default(now())
+ @@index([ticketId,createdAt])
 }
